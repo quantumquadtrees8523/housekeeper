@@ -1,0 +1,4 @@
+# A real house's device list (rooms, MAC addresses). Retired; never publish.
+manual/parity-213/
+.DS_Store
+.claude/settings.local.json

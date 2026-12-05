@@ -1,0 +1,24 @@
+# Home Assistant on the board. Moved here from Makaan (its docker-compose.yml and compose.hub.yml),
+# cut down to the one service a new house needs. setup-chip.sh copies this folder to the board and
+# starts it; reset-chip.sh takes it down.
+services:
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:${HA_VERSION:?set in versions.env}
+    container_name: ${HA_CONTAINER:-homeassistant}
+    restart: unless-stopped
+    # Host networking: Home Assistant finds devices by listening on the house's own network, and the
+    # hub reaches it at 127.0.0.1.
+    network_mode: host
+    privileged: true
+    # Home Assistant saves its settings a few seconds after a change; give it time to write them on stop.
+    stop_grace_period: 1m
+    volumes:
+      - ./homeassistant:/config
+      - /etc/localtime:/etc/localtime:ro
+      - /run/dbus:/run/dbus:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8123/manifest.json"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s

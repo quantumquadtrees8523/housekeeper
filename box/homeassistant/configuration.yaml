@@ -1,0 +1,18 @@
+# The house's starting configuration. Moved here from Makaan and cut down: nothing in it names a house.
+# setup-chip.sh puts it on the board once and never overwrites it; from then on it is Home Assistant's
+# and the household's. Location, time zone and units are set when the first account is created.
+
+default_config:
+
+automation: !include automations.yaml
+script: !include scripts.yaml
+scene: !include scenes.yaml
+
+# The hub that links this house to Console's site runs on the board and reaches Home Assistant at
+# 127.0.0.1, passing on the address of whoever is really asking. Home Assistant only believes that
+# from the board itself.
+http:
+  use_x_forwarded_for: true
+  trusted_proxies:
+    - 127.0.0.1
+    - ::1

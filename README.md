@@ -1,0 +1,76 @@
+# housekeeper
+
+Puts a Console house on an [Arduino UNO Q](https://www.arduino.cc), from a Mac, over the USB cable. And
+takes it off again.
+
+You clone this folder, open [Claude Code](https://claude.com/claude-code) in it, and say **"set up my
+box"**. Claude reads `CLAUDE.md` and does the install with you. The two scripts are the parts that should
+happen the same way every time; Claude runs them and does the rest in conversation.
+
+```
+git clone <this repository> housekeeper
+cd housekeeper
+claude
+> set up my box
+```
+
+## What goes on the board
+
+| Piece | What it is | Where it comes from |
+|---|---|---|
+| Home Assistant | Runs the devices. A container, started from `box/compose.yml` with the starting config in `box/homeassistant/`. | [home-assistant.io](https://www.home-assistant.io) |
+| **Sunrise** | The skillset: tools, skills and memory for any agent, all at home. | [quantumquadtrees8523/sunrise](https://github.com/quantumquadtrees8523/sunrise) |
+| **Console** | The harness: the agent in the chat, the Home screens, settings, and the hub that links the house to Console's site. | [quantumquadtrees8523/console-integration](https://github.com/quantumquadtrees8523/console-integration) |
+
+**Makaan** ([quantumquadtrees8523/Makaan](https://github.com/quantumquadtrees8523/Makaan), private) is the
+first house: Surya's own, and where all of this was worked out. It stays as it is. The Home Assistant
+setup a new board needs was moved from there into `box/` here, cut down so nothing in it names a house.
+Nothing from Makaan is cloned or installed on a board.
+
+The versions and names are in `versions.env`.
+
+## The two scripts
+
+They are each other's inverse, except for `storage` and `ssh`.
+
+| | `setup-chip.sh` | `reset-chip.sh` |
+|---|---|---|
+| With no arguments | Says what's done and what's next. Changes nothing. | Lists what it would remove, asks, removes it. |
+| This Mac | `mac`: adb, and the Claude Code plugins | `--mac`: takes the plugins off |
+| Wi-Fi | `wifi "NAME"`: joins the board to your network | forgets the saved networks (`--keep-wifi` to keep them) |
+| Storage (4 GB UNO Q only) | `storage`: moves Docker's storage to the big partition, before `base` | doesn't undo this |
+| SSH (optional) | `ssh`: turns on key-only SSH over Wi-Fi; `ssh-off`: turns it off | doesn't undo this: run `ssh-off` first |
+| The board | `base`: Docker if it's missing, then `box/` copied over and Home Assistant started from it | removes the containers, the hub's identity, Home Assistant's whole folder, the images, and Docker if housekeeper installed it |
+
+- Every setup stage can be run again; one that's done says so.
+- `wifi` asks for the password on the board's own prompt. A person runs it in their own terminal; the
+  script never sees the password, and neither does Claude.
+- `storage` asks for the board's own password in the same way. It copies Docker's storage and leaves the old
+  copy in `/var/lib/docker`. It refuses any board but the 4 GB UNO Q. The steps are in `CLAUDE.md`.
+- `reset-chip.sh` erases a house and **cannot be undone**. It asks you to type the board's serial first.
+- `DRY_RUN=1` in front of either prints what would run on the board without running it.
+- `reset-chip.sh --factory` tells you how to reflash the board's whole system with Arduino's own tool.
+  That goes further than housekeeper: it replaces everything on the board.
+
+After `base`, the rest is Claude's, with skills from the two plugins: your Home Assistant account (you
+make it), Sunrise, Console, the hub and its claim on [Console's site](https://console-home.fly.dev), and
+the welcome.
+
+## Tried on a real board
+
+On one 4 GB UNO Q (Debian 13): adb from a Mac, Docker without a password (it was already there), and the
+storage move, checked again after a restart. Then Home Assistant 2026.11.3 downloaded (2.38 GB unpacked),
+started, and answered. The board's user is allowed to join Wi-Fi without `sudo`.
+
+The hub (0.10.0, arm64) was installed from its image and connected to Console's relay, unclaimed. On
+2026-11-30 the download needed a GitHub sign-in on the board (a classic token with only `read:packages`).
+`lib/board-hub-token.sh` saved its Home Assistant token.
+
+## Not tried on a real board yet
+
+- `ssh-off` on a real board, SSH after a restart, and SSH from outside a home network. (`ssh` was run
+  once; its key sign-in and refusals were checked over Wi-Fi.)
+- Moving Docker's storage back, or on any other board.
+- The move's undo steps, on real Docker data (they were tested with stand-ins on the board).
+- Home Assistant running for days, or with a house's devices, on 4 GB of memory.
+- Claiming the hub, and using the house through Console's site.
