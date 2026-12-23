@@ -1,0 +1,8 @@
+{
+  "name": "console-home",
+  "displayName": "Console Home",
+  "version": "0.1.0",
+  "description": "Connects Claude to your Console house, so you can ask about it and run it from any Claude app.",
+  "author": { "name": "Console", "url": "https://console-home.fly.dev" },
+  "homepage": "https://console-home.fly.dev"
+}

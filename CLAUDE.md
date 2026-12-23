@@ -112,6 +112,13 @@ is already set up or the board has someone else's key.
 `./setup-chip.sh ssh-off` undoes it, even without the key. `reset-chip.sh` doesn't turn SSH off: run
 `ssh-off` first.
 
+## The household plugin
+
+`claude-plugins/console-home` lets someone use a finished house from any Claude app. It isn't part of the
+install. Keep it bare, because everyone who installs it gets its files: the relay's address and one short
+skill. How the house works belongs in Sunrise's skills on the box. After a change, raise `version` in its
+`plugin.json` and run `claude plugin validate .` and `claude plugin validate claude-plugins/console-home`.
+
 ## Taking it off
 
 `./reset-chip.sh` is the inverse of all of the above. It erases a house and cannot be undone.
