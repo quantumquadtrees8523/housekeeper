@@ -1,0 +1,12 @@
+{
+  "name": "housekeeper",
+  "description": "Use a Console house from Claude",
+  "owner": { "name": "Console" },
+  "plugins": [
+    {
+      "name": "console-home",
+      "source": "./claude-plugins/console-home",
+      "description": "Connects Claude to your Console house, so you can ask about it and run it from any Claude app."
+    }
+  ]
+}
