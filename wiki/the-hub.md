@@ -44,7 +44,7 @@ The hub's own source is in another repository, `console-relay`. Here:
 - [`HUB_IMAGE` in `versions.env`](../versions.env#L22): the image, container and volume names.
 - [`ENV_FILE` in `lib/board-hub-token.sh`](../lib/board-hub-token.sh#L10): where the token goes.
 - [`The hub and the claim` in the manual](../manual/MANUAL.md#L597): building and starting it.
-- [`HUB_CONTAINER` in the status report](../setup-chip.sh#L245): reports whether it runs, not whether it is
+- [`HUB_CONTAINER` in the status report](../setup-chip.sh#L282): reports whether it runs, not whether it is
   claimed.
 
 ## How sure this is

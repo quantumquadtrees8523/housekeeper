@@ -34,7 +34,7 @@ because that changes what people see.
 
 - [`Install Sunrise, and copy Console in` in the manual](../manual/MANUAL.md#L360)
 - [`Marketplace` in `CLAUDE.md`](../CLAUDE.md#L52)
-- [`custom_components` in the status report](../setup-chip.sh#L243)
+- [`custom_components` in the status report](../setup-chip.sh#L280)
 - [`mcp_server` in `manual/tools/ha.py`](../manual/tools/ha.py#L199): the only three it will add.
 
 ## How sure this is

@@ -49,8 +49,8 @@ message is also where Claude's permission comes from: the manual says it gives n
 ## In the code
 
 - [`stage_mac` in `setup-chip.sh`](../setup-chip.sh#L18), then
-  [`stage_base`](../setup-chip.sh#L152): the first and largest stages.
-- [`case` at the end of `setup-chip.sh`](../setup-chip.sh#L248): the full list of stages.
+  [`stage_base`](../setup-chip.sh#L189): the first and largest stages.
+- [`case` at the end of `setup-chip.sh`](../setup-chip.sh#L285): the full list of stages.
 - [`The order` in `CLAUDE.md`](../CLAUDE.md#L24): the first route.
 - [`How to start` in the manual](../manual/MANUAL.md#L17): the second route and its opening message.
 
