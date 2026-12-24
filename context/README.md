@@ -32,3 +32,10 @@ To add a context, write a file in this folder and add its line below. A file wit
 - The board: @board.md
 - The software on the board: @house.md
 - Where sessions run, and what can be tested there: @workspaces.md
+
+**Going deeper.** These files are the general entry points to the [wiki](../wiki/README.md), which works like
+Wikipedia: the system split into concepts, each with an article, linked to each other and down to the code. Use
+it as the map, both to find your way around and to explain the system to the person. It isn't loaded, so open
+the main page, or follow a link from one of these files, and read only what the work touches. That's usually
+quicker than searching the code cold. The wiki describes what the code does, so when it and these files differ,
+the difference may be a build that hasn't happened yet. The `wiki` skill keeps it up to date on its own.

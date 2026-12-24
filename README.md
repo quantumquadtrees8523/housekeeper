@@ -63,6 +63,16 @@ it, and where sessions run. Every new Claude Code session in this folder loads t
 builds in the form they imply, so editing them changes the shape of the next build. Build work keeps them up
 to date. `context/README.md` says how.
 
+## The wiki
+
+[`wiki/`](wiki/README.md) is a small Wikipedia of the system, for people and agents alike: one article for each
+concept, linked to each other and down to the code. The `wiki` skill (`.claude/skills/wiki/`) writes it.
+
+It's kept up to date once a day by a scheduled Claude task, and by a hook in `.claude/settings.json`. The hook
+runs in the background when a Claude Code session finishes a turn and the main branch has changed since the wiki
+was last checked. Updates merge themselves, and only touch `wiki/`. The hook needs a GitHub account that can push
+here, so it does nothing in anyone else's clone.
+
 ## Tried on a real board
 
 On one 4 GB UNO Q (Debian 13): adb from a Mac, Docker without a password (it was already there), and the
