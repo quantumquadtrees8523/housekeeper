@@ -24,3 +24,5 @@ worked on. No formatter or linter is set up.
 
 The guide covers Python only. The Bash that makes up most of this repository has its own steady form, which
 the existing scripts show; the guide's general spirit carries over, but its rules don't.
+
+In the wiki: [build context](../wiki/build-context.md).

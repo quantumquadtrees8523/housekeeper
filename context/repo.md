@@ -15,6 +15,8 @@ Claude does the rest with the person.
 - `box/` is what gets copied to a new board: a compose file and a small starting configuration.
 - `manual/MANUAL.md` is a longer route through the same install, for a person and Claude together, with its
   own helpers in `manual/tools/`. Section 0.4 is a table of what has been tested.
+- `context/` steers builds, and `wiki/` explains the system concept by concept. `.claude/` has the skill that
+  writes the wiki and the hook that runs it.
 
 `CLAUDE.md` and the manual overlap and differ in places, such as how Sunrise, Console and the hub get
 installed. The manual is the later of the two and says it wins when the person starts from its opening
@@ -23,3 +25,6 @@ message. Both record what has and hasn't been tried on a real board, and that is
 The scripts tend to check before changing anything, be safe to run again, stop with a plain-English message,
 and leave anything secret for the person to type. The parts of `manual/` with "parity" in the name are left
 over from a retired approach.
+
+In the wiki: [the install](../wiki/the-install.md), [changing things safely](../wiki/changing-things-safely.md),
+[versions and names](../wiki/versions-and-names.md), [the wipe](../wiki/the-wipe.md).
