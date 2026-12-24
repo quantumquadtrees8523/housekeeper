@@ -224,7 +224,7 @@ stage_base() {
   else
     # No compose on the board: the same service, said the long way. Keep it in step with box/compose.yml.
     note "starting Home Assistant $HA_VERSION (this board has no docker compose; using docker run). The first pull takes a few minutes."
-    board_do "$d rm -f $HA_CONTAINER >/dev/null 2>&1; $d run -d --name $HA_CONTAINER --restart unless-stopped --privileged --network host --stop-timeout 60 -v '$dir/homeassistant':/config -v /etc/localtime:/etc/localtime:ro -v /run/dbus:/run/dbus:ro $HA_IMAGE"
+    board_do "$d rm -f $HA_CONTAINER >/dev/null 2>&1; $d run -d --name $HA_CONTAINER --restart unless-stopped --privileged --network host --stop-timeout 60 --log-driver json-file --log-opt max-size=10m --log-opt max-file=3 -v '$dir/homeassistant':/config -v /etc/localtime:/etc/localtime:ro -v /run/dbus:/run/dbus:ro $HA_IMAGE"
   fi
   [ -n "$DRY_RUN" ] && return 0
   note "waiting for Home Assistant to answer"
