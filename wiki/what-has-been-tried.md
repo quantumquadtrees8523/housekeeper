@@ -27,6 +27,7 @@ From the repository's notes, which run up to 2026-12-02 and mostly concern one 4
 | [The hub](the-hub.md), connected | yes, downloaded and built |
 | [The claim](claiming-a-house.md) | no |
 | [SSH](ssh-over-wifi.md) on | once |
+| Running `ssh` again, or after a failure | with a stand-in only |
 | SSH off | no |
 | [Add-ons](add-ons.md) | no |
 | [The wipe](the-wipe.md) | yes |
@@ -37,8 +38,8 @@ From the repository's notes, which run up to 2026-12-02 and mostly concern one 4
 It is in three places, updated at different times:
 
 - [`What has been tested` in the manual](../manual/MANUAL.md#L70): the fullest, step by step.
-- [`Tried on a real board` in the README](../README.md#L76): a shorter list, with what hasn't been.
-- [`On a real board` in `CLAUDE.md`](../CLAUDE.md#L158): what Claude may count on.
+- [`Tried on a real board` in the README](../README.md#L78): a shorter list, with what hasn't been.
+- [`On a real board` in `CLAUDE.md`](../CLAUDE.md#L159): what Claude may count on.
 
 They don't match exactly. The README and `CLAUDE.md` describe the runs up to the end of November, and the manual
 adds December's. The manual's appendix also says this folder isn't saved in Git, which is no longer true.

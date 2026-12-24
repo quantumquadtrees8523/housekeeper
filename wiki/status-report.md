@@ -34,8 +34,8 @@ Each "no" comes with the command that would fix it.
 
 ## In the code
 
-- [`stage_status` in `setup-chip.sh`](../setup-chip.sh#L217)
-- [`account_exists`](../setup-chip.sh#L206): answers yes, no or nothing.
+- [`stage_status` in `setup-chip.sh`](../setup-chip.sh#L254)
+- [`account_exists`](../setup-chip.sh#L243): answers yes, no or nothing.
 - [`Start here, every time` in `CLAUDE.md`](../CLAUDE.md#L19)
 
 ## How sure this is

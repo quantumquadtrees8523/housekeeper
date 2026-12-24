@@ -34,8 +34,8 @@ permission away.
 
 - [`services` in `box/compose.yml`](../box/compose.yml#L4)
 - [`default_config` in `configuration.yaml`](../box/homeassistant/configuration.yaml#L5)
-- [`.incoming` in `setup-chip.sh`](../setup-chip.sh#L176): replaces the compose file, adds only missing others.
-- [`chmod go-w`](../setup-chip.sh#L178): takes the permission away.
+- [`.incoming` in `setup-chip.sh`](../setup-chip.sh#L213): replaces the compose file, adds only missing others.
+- [`chmod go-w`](../setup-chip.sh#L215): takes the permission away.
 
 ## How sure this is
 

@@ -41,7 +41,7 @@ separates "written" from ["tried"](what-has-been-tried.md).
 - [`stage_mac` in `setup-chip.sh`](../setup-chip.sh#L18): installs the plugins.
 - [`PLUGINS` in `versions.env`](../versions.env#L33): which ones.
 - [`-t 0` in the Wi-Fi stage](../setup-chip.sh#L52): the check that a person is at the keyboard.
-- [`Rules` in `CLAUDE.md`](../CLAUDE.md#L136) and
+- [`Rules` in `CLAUDE.md`](../CLAUDE.md#L137) and
   [`Rules for Claude` in the manual](../manual/MANUAL.md#L47).
 
 ## How sure this is

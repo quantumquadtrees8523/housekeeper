@@ -13,9 +13,8 @@ layout it was written for. [SSH](ssh-over-wifi.md) stops if someone else has set
 [guesses between two boards](reaching-the-board.md).
 
 **Safe to run again.** Most stages look at what is there and do only what is missing. This is also how an
-interrupted [install](the-install.md) resumes. There are two exceptions, both found by reading: `ssh` run twice
-[locks its own key out](ssh-over-wifi.md), and `base` replaces the board's
-[compose file](starting-configuration.md) each time.
+interrupted [install](the-install.md) resumes. There is one exception, found by reading: `base` replaces the
+board's [compose file](starting-configuration.md) each time.
 
 **Undo on failure.** The two scripts that run as root on the board set a trap: code that runs however the script
 ends. If it didn't finish, the trap puts the old state back. Losing the cable counts as an ending, so it is
@@ -44,7 +43,7 @@ also stop at the first command that fails, so an unexpected error doesn't lead t
 - [`DRY_RUN`](../lib/common.sh#L14) and [`board_do()`](../lib/common.sh#L38): the dry run.
 - [`trap finish EXIT` in `lib/board-move-docker.sh`](../lib/board-move-docker.sh#L59) and
   [the same `trap` in `lib/board-ssh.sh`](../lib/board-ssh.sh#L57): undoing.
-- [`.housekeeper-installed-docker` in `setup-chip.sh`](../setup-chip.sh#L163): the marker.
+- [`.housekeeper-installed-docker` in `setup-chip.sh`](../setup-chip.sh#L200): the marker.
 
 ## How sure this is
 

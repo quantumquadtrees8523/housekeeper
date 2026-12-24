@@ -41,9 +41,9 @@ devices without asking.
 ## In the code
 
 - [`homeassistant` in `box/compose.yml`](../box/compose.yml#L5): the service.
-- [`stage_base` in `setup-chip.sh`](../setup-chip.sh#L152): copying, starting and waiting.
-- [`run -d` in the same stage](../setup-chip.sh#L190): the form without Compose.
-- [`account_exists`](../setup-chip.sh#L206): the account check.
+- [`stage_base` in `setup-chip.sh`](../setup-chip.sh#L189): copying, starting and waiting.
+- [`run -d` in the same stage](../setup-chip.sh#L227): the form without Compose.
+- [`account_exists`](../setup-chip.sh#L243): the account check.
 
 ## How sure this is
 
