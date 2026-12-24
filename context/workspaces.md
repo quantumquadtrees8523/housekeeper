@@ -16,3 +16,6 @@ manual or in a file you name. The board scripts have also been tried against sta
 changing the board, but still needs one plugged in, because it reads from it.
 
 So "written" and "run on a real board" are different claims, and the docs here keep them apart.
+
+In the wiki: [Claude and the person](../wiki/claude-and-the-person.md),
+[what has been tried](../wiki/what-has-been-tried.md).

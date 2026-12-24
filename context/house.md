@@ -24,3 +24,7 @@ Things that have shifted, or seem likely to:
 - **Home Assistant's network settings.** Recent versions keep these in their own storage rather than in
   `configuration.yaml`, and the hub depends on the proxy part of them.
 - **Claiming a hub and the welcome that follows** hadn't been run end to end on a board.
+
+In the wiki: [Home Assistant](../wiki/home-assistant.md), [Sunrise](../wiki/sunrise.md),
+[Console](../wiki/console.md), [the hub](../wiki/the-hub.md), [claiming a house](../wiki/claiming-a-house.md),
+[network settings](../wiki/network-settings.md).
