@@ -28,6 +28,7 @@ would otherwise have to work out again, update the file along with that work.
 To add a context, write a file in this folder and add its line below. A file with no line isn't loaded.
 
 - What's in the repository: @repo.md
+- Code style: @code-style.md
 - The board: @board.md
 - The software on the board: @house.md
 - Where sessions run, and what can be tested there: @workspaces.md
