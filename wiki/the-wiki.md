@@ -24,11 +24,13 @@ like this:
 5. The script checks the result. If there are problems, Claude gets one more try.
 6. The script opens a pull request with only `wiki/` in it, and merges it if GitHub reports a clean state.
 
-A failure is remembered for that state of main, so it isn't repeated after every turn.
+A failure is remembered for that state of main, so it isn't repeated after every turn. The session shows a message
+with the reason, which is also written to `wiki-update.log` in the repository's `.git` folder. If GitHub wouldn't
+merge the pull request, it is left open.
 
 ## What the check catches
 
-- Links to files that don't exist.
+- Links to files that don't exist, here or in the build context's notes, which lead into these pages.
 - Links to a line of code that no longer has the name in the link. When code moves, the script finds the name and
   corrects the number.
 - Articles missing from the main page, or cut off from the others.

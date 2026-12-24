@@ -35,6 +35,9 @@ It depends on what the note is about:
 
 A difference between them may be a build that hasn't happened yet.
 
+The two are joined by links. Most notes end with the articles that go deeper, so a session starts from the short
+version and opens only the pages its work touches.
+
 ## In the code
 
 - [`@context/README.md` in `CLAUDE.md`](../CLAUDE.md#L17): the import.
