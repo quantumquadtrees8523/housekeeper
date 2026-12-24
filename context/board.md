@@ -1,0 +1,19 @@
+# The board
+
+Last checked: 2026-12-24, from this repository's own notes, not on a board. Those notes come from real runs
+up to 2026-12-02, mostly on one 4 GB board.
+
+An Arduino UNO Q: a small arm64 computer running Debian, reached from the Mac with `adb` over USB. The board
+in the notes is the 4 GB model; there's also a 2 GB one with a different storage layout, not tried here.
+
+- **Storage is the tight spot.** On the 4 GB model it's split into a small system partition and a larger one
+  at the user's home. Docker starts out on the small one, so its storage gets moved before Home Assistant.
+- **Memory is limited too.** Home Assistant fits. Speech and music add-ons may not, and long runs with many
+  devices haven't been tried.
+- **Docker came with it** on the boards seen so far, and the board's user could use it, and join Wi-Fi,
+  without `sudo`. `sudo` needs the board's own password, which on a new board has to be set at first use.
+- **USB can drop** while the house keeps running. The cable may also be the board's only power, so
+  replugging it can be a power cut. SSH over Wi-Fi is the optional second way in.
+- **The Wi-Fi step can report failure too early.** It has said the board was offline just after a join that
+  worked. The status report a moment later was right.
+- **A wipe isn't a factory reset.** Some things stay behind; the manual's wipe section lists them.
