@@ -8,6 +8,7 @@ in the notes is the 4 GB model; there's also a 2 GB one with a different storage
 
 - **Storage is the tight spot.** On the 4 GB model it's split into a small system partition and a larger one
   at the user's home. Docker starts out on the small one, so its storage gets moved before Home Assistant.
+  Everything kept here has a cap: [the box is small](small-box.md).
 - **Memory is limited too.** Home Assistant fits. Speech and music add-ons may not, and long runs with many
   devices haven't been tried.
 - **Docker came with it** on the boards seen so far, and the board's user could use it, and join Wi-Fi,

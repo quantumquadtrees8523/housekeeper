@@ -10,6 +10,12 @@ services:
     # hub reaches it at 127.0.0.1.
     network_mode: host
     privileged: true
+    # A log is a circle: three files of 10 MB, the oldest written over. Without this Docker lets it grow for good.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     # Home Assistant saves its settings a few seconds after a change; give it time to write them on stop.
     stop_grace_period: 1m
     volumes:

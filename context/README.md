@@ -31,6 +31,7 @@ To add a context, write a file in this folder and add its line below. A file wit
 - Code style: @code-style.md
 - The board: @board.md
 - The software on the board: @house.md
+- How anything kept on the board stays small: @small-box.md
 - Where sessions run, and what can be tested there: @workspaces.md
 
 **Going deeper.** These files are the general entry points to the [wiki](../wiki/README.md), which works like

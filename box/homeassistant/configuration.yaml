@@ -4,6 +4,16 @@
 
 default_config:
 
+# The board's storage is small and wears with every write. History goes back ten days and is written every
+# half minute. A Wi-Fi motion sensor's score changes several times a second: Sunrise reads it as it comes,
+# and nobody needs it kept.
+recorder:
+  purge_keep_days: 10
+  commit_interval: 30
+  exclude:
+    entity_globs:
+      - sensor.*_movement_score
+
 automation: !include automations.yaml
 script: !include scripts.yaml
 scene: !include scenes.yaml
