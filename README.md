@@ -56,6 +56,13 @@ After `base`, the rest is Claude's, with skills from the two plugins: your Home 
 make it), Sunrise, Console, the hub and its claim on [Console's site](https://console-home.fly.dev), and
 the welcome.
 
+## Build context
+
+`context/` holds short notes on how things look: the repository, the board, the software on it, and where
+sessions run. Every new Claude Code session in this folder loads them through `CLAUDE.md` and builds in the
+form they imply, so editing them changes the shape of the next build. Build work keeps them up to date.
+`context/README.md` says how.
+
 ## Tried on a real board
 
 On one 4 GB UNO Q (Debian 13): adb from a Mac, Docker without a password (it was already there), and the

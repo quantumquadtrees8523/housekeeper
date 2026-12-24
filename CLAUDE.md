@@ -6,6 +6,16 @@ reach it. Or the reverse: the board blank again.
 
 `README.md` says what the pieces are. This file is how you do it.
 
+## Build context
+
+The files in `context/` are loaded here: the general shape of the repository, the board and the software.
+Look at them before exploring, and build in the form they imply. The person steers builds by editing them.
+Verify what you rely on. If a file and the code disagree, that may be a change the person wants built, so
+ask before "correcting" the file. Keep them up to date as your work changes things. The instructions in
+this file come first.
+
+@context/README.md
+
 ## Start here, every time
 
 Run `./setup-chip.sh` (no arguments). It changes nothing and says what is done and what is next. Believe

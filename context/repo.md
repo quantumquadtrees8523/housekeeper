@@ -1,0 +1,25 @@
+# What's in the repository
+
+Last checked: 2026-12-24, by reading the files.
+
+Mostly Bash, with a little Python and a lot of careful prose. There's no build step, package manager, CI or
+test suite. The product is a conversation: scripts do the parts that should go the same way every time, and
+Claude does the rest with the person.
+
+- `setup-chip.sh` and `reset-chip.sh` run on the Mac and are roughly each other's inverse. With no arguments,
+  setup only reports; reset lists what it would remove and asks first.
+- `lib/common.sh` holds the shared helpers (picking the board, running things on it, dry runs). The
+  `lib/board-*.sh` scripts run on the board itself, some of them as root.
+- `versions.env` is where versions and names mostly live. A few are repeated elsewhere, with a comment
+  where they need to stay in step.
+- `box/` is what gets copied to a new board: a compose file and a small starting configuration.
+- `manual/MANUAL.md` is a longer route through the same install, for a person and Claude together, with its
+  own helpers in `manual/tools/`. Section 0.4 is a table of what has been tested.
+
+`CLAUDE.md` and the manual overlap and differ in places, such as how Sunrise, Console and the hub get
+installed. The manual is the later of the two and says it wins when the person starts from its opening
+message. Both record what has and hasn't been tried on a real board, and that is part of their value.
+
+The scripts tend to check before changing anything, be safe to run again, stop with a plain-English message,
+and leave anything secret for the person to type. The parts of `manual/` with "parity" in the name are left
+over from a retired approach.
