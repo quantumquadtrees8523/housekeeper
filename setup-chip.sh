@@ -93,9 +93,10 @@ stage_storage() {
 }
 
 # Copy lib/board-ssh.sh to a private folder on the board and run it as root. The person types the board's password.
+# It returns its failures instead of stopping, so stage_ssh can take its key back.
 run_board_ssh() {
-  local tmp code=0; tmp="$(board 'mktemp -d /tmp/housekeeper.XXXXXX')"
-  case "$tmp" in /tmp/housekeeper.*) ;; *) die "Couldn't make a temporary folder on the board. Nothing was changed." ;; esac
+  local tmp code=0; tmp="$(board 'mktemp -d /tmp/housekeeper.XXXXXX')" || tmp=""
+  case "$tmp" in /tmp/housekeeper.*) ;; *) note "couldn't make a temporary folder on the board" >&2; return 1 ;; esac
   adb -s "$SERIAL" push "$HK_ROOT/lib/board-ssh.sh" "$tmp/board-ssh.sh" >/dev/null
   note "the board will ask for its own login password (not the Wi-Fi one). This script never sees it."
   note "if it asks for a NEW password instead, press Ctrl+C."
@@ -118,24 +119,60 @@ remove_board_key() {
   board "f=\$HOME/.ssh/authorized_keys; [ ! -f \$f ] || { umask 077; grep -vE '^ssh-ed25519 [A-Za-z0-9+/=]+ housekeeper\$' \$f > \$f.new; cat \$f.new > \$f; rm -f \$f.new; }"
 }
 
+# What housekeeper has set up on the board, read without a password:
+#   off     its settings aren't there
+#   on      they are, and SSH is running and starts with the board
+#   partly  they are, but SSH isn't running, or won't start with the board
+# Nothing if the board didn't answer. The file is SETTINGS in lib/board-ssh.sh: keep them in step.
+ssh_state() {
+  board "if [ ! -e /etc/ssh/sshd_config.d/00-housekeeper.conf ]; then echo off; elif systemctl is-active --quiet ssh.service && systemctl is-enabled --quiet ssh.service; then echo on; else echo partly; fi" || true
+}
+
+# The board's identity, read over the cable, so the Mac never has to trust whatever answers on Wi-Fi.
+# Saves it if this Mac doesn't have it yet, then says how to connect.
+ssh_ready() {
+  local id; id="$(board 'cut -d" " -f1,2 /etc/ssh/ssh_host_ed25519_key.pub')" || id=""
+  case "$id" in "ssh-ed25519 "*) ;; *) die "SSH is on, but the board's identity couldn't be read over USB, so don't connect yet. To try again: ./setup-chip.sh ssh   To turn it off: ./setup-chip.sh ssh-off" ;; esac
+  id="housekeeper-$SERIAL $id"
+  if [ "$(cat "$SSH_KNOWN_HOSTS" 2>/dev/null || true)" != "$id" ]; then
+    (umask 077; printf '%s\n' "$id" > "$SSH_KNOWN_HOSTS")
+    note "saved the board's identity on this Mac, in $SSH_KNOWN_HOSTS"
+  fi
+  note "ready. To connect:"
+  note "  ssh -i $SSH_KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$SSH_KNOWN_HOSTS -o HostKeyAlias=housekeeper-$SERIAL arduino@$(board_ip)"
+}
+
 stage_ssh() {
   pick_board
   say "SSH over Wi-Fi (board $SERIAL)"
   board_online || die "The board isn't online yet."
   read_public_key
   local others; others="$(board "cat \$HOME/.ssh/authorized_keys 2>/dev/null | grep -vE '^[[:space:]]*(#|\$)' | grep -vcF '$KEY_BLOB'" || true)"
-  [ "${others:-0}" = "0" ] || die "The board already has $others other SSH key(s). Turning SSH on would let them in too. Look at them first. Nothing was changed."
+  [ "${others:-0}" = "0" ] || die "The board already has $others other SSH key(s), and SSH lets them in whenever it's on. Look at them first. Nothing was changed."
+  case "$(ssh_state)" in
+    off) ;;
+    on)
+      [ "$(board "grep -qs '^[^#]*$KEY_BLOB' \$HOME/.ssh/authorized_keys && echo ok")" = "ok" ] || die "SSH is already on, but this Mac's key wasn't found on the board. Nothing was changed. To set it up again:  ./setup-chip.sh ssh-off   and then:  ./setup-chip.sh ssh"
+      note "already on, and this Mac's key is in place. Nothing was changed on the board."
+      [ -n "$DRY_RUN" ] || ssh_ready
+      return 0 ;;
+    partly) die "housekeeper's SSH settings are on the board, but SSH isn't running or won't start with the board. Nothing was changed. To set it up again:  ./setup-chip.sh ssh-off   and then:  ./setup-chip.sh ssh" ;;
+    *) die "Couldn't tell whether SSH is already on. Nothing was changed. Check the cable, then run this again." ;;
+  esac
   if [ -n "$DRY_RUN" ]; then note "[dry run] add $SSH_KEY.pub to the board, then, as root: lib/board-ssh.sh on"; return 0; fi
   [ -t 0 ] || die "This stage asks for the board's password, so a person has to run it in their own terminal:  ./setup-chip.sh ssh"
-  # As the board's own user, not root. It does nothing until SSH is on.
-  board "umask 077; mkdir -p \$HOME/.ssh && grep -qsF '$KEY_BLOB' \$HOME/.ssh/authorized_keys || echo 'ssh-ed25519 $KEY_BLOB housekeeper' >> \$HOME/.ssh/authorized_keys; chmod 700 \$HOME/.ssh; chmod 600 \$HOME/.ssh/authorized_keys"
-  if ! run_board_ssh on; then remove_board_key; die "SSH wasn't turned on, and this Mac's key is off the board again. What went wrong is above."; fi
-  # The board's identity, read over the cable, so the Mac never has to trust whatever answers on Wi-Fi.
-  local id; id="$(board 'cut -d" " -f1,2 /etc/ssh/ssh_host_ed25519_key.pub')"
-  case "$id" in "ssh-ed25519 "*) ;; *) die "SSH is on, but the board's identity couldn't be read over USB, so don't connect yet. To turn it off: ./setup-chip.sh ssh-off" ;; esac
-  (umask 077; printf 'housekeeper-%s %s\n' "$SERIAL" "$id" > "$SSH_KNOWN_HOSTS")
-  note "ready. To connect:"
-  note "  ssh -i $SSH_KEY -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$SSH_KNOWN_HOSTS -o HostKeyAlias=housekeeper-$SERIAL arduino@$(board_ip)"
+  # As the board's own user, not root. It does nothing until SSH is on. The board says "added" only if the
+  # key wasn't there, because a failure takes back only what this run added.
+  local added; added="$(board "umask 077; mkdir -p \$HOME/.ssh; f=\$HOME/.ssh/authorized_keys; grep -qs '^[^#]*$KEY_BLOB' \$f || { echo 'ssh-ed25519 $KEY_BLOB housekeeper' >> \$f && echo added; }; chmod 700 \$HOME/.ssh; chmod 600 \$f")" \
+    || die "Couldn't check or add this Mac's key on the board. SSH wasn't turned on. Check the cable, then run this again."
+  if ! run_board_ssh on; then
+    # A failure here doesn't prove SSH is off: the cable can drop just after it came on. Then the key is the way in.
+    [ "$(ssh_state)" = "off" ] || die "That reported a problem, but SSH may be on, so this Mac's key was left on the board. What went wrong is above. To check:  ./setup-chip.sh ssh"
+    [ "$added" = "added" ] || die "SSH wasn't turned on. This Mac's key was on the board before this run, so it was left there. What went wrong is above."
+    remove_board_key || die "SSH wasn't turned on, but this Mac's key couldn't be taken off the board again. What went wrong is above."
+    die "SSH wasn't turned on, and this Mac's key is off the board again. What went wrong is above."
+  fi
+  ssh_ready
 }
 
 stage_ssh_off() {

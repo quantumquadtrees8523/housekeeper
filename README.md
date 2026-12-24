@@ -45,6 +45,8 @@ They are each other's inverse, except for `storage` and `ssh`.
 - Every setup stage can be run again; one that's done says so.
 - `wifi` asks for the password on the board's own prompt. A person runs it in their own terminal; the
   script never sees the password, and neither does Claude.
+- `ssh`, when it's already on, leaves the board alone and prints how to connect. If it fails, it takes this
+  Mac's key off the board only if that run added it and SSH didn't come on.
 - `storage` asks for the board's own password in the same way. It copies Docker's storage and leaves the old
   copy in `/var/lib/docker`. It refuses any board but the 4 GB UNO Q. The steps are in `CLAUDE.md`.
 - `reset-chip.sh` erases a house and **cannot be undone**. It asks you to type the board's serial first.
@@ -86,7 +88,8 @@ The hub (0.10.0, arm64) was installed from its image and connected to Console's 
 ## Not tried on a real board yet
 
 - `ssh-off` on a real board, SSH after a restart, and SSH from outside a home network. (`ssh` was run
-  once; its key sign-in and refusals were checked over Wi-Fi.)
+  once; its key sign-in and refusals were checked over Wi-Fi.) Running `ssh` again, and what it does when it
+  fails, were tested only with a stand-in for `adb`, not on a board.
 - Moving Docker's storage back, or on any other board.
 - The move's undo steps, on real Docker data (they were tested with stand-ins on the board).
 - Home Assistant running for days, or with a house's devices, on 4 GB of memory.

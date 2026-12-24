@@ -105,8 +105,9 @@ person says yes to exactly that. `reset-chip.sh` doesn't undo this move.
 
 USB can drop (see Rules), and replugging can cut the board's power, so offer SSH over Wi-Fi. It's a
 security change: explain it, let the person read `lib/board-ssh.sh`, and get a yes first. It's key only, for
-the user `arduino` only, and it accepts only private IPv4 addresses. `./setup-chip.sh ssh` refuses if SSH
-is already set up or the board has someone else's key.
+the user `arduino` only, and it accepts only private IPv4 addresses. `./setup-chip.sh ssh` refuses if someone
+else set SSH up or the board has someone else's key. If housekeeper already turned it on, it says so, leaves
+the board alone and prints how to connect (no password, so you can run it; tested only with a stand-in for `adb`).
 
 1. The person makes a key **only for this board, with a passphrase**, in the Mac's Terminal app:
    `ssh-keygen -t ed25519 -f ~/.ssh/housekeeper_uno_q -C housekeeper-uno-q`, then
