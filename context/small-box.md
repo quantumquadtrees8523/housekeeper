@@ -10,6 +10,7 @@ The strategy for keeping anything on the board, in every repository, is "The box
 - **Circular buffers** for what never stops arriving: a fixed size, the newest pushing out the oldest.
 - **Keep what was learned, not what was heard**, and write it seldom. The board's storage is soldered on and wears.
 - **What doesn't fit goes to the cloud**, if the household said yes. That end isn't built, so today it's just gone.
+  Where people walk in the house is never sent: it stays on the box.
 
 What that means for what gets installed here:
 
