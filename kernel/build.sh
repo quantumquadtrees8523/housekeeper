@@ -41,5 +41,8 @@ while read -r line; do
   case "$line" in CONFIG_*) grep -qxF "$line" "$OUT/.config" || die "The kernel wouldn't take $line" ;; esac
 done < "$HERE/android.config"
 
-"${MAKE[@]}" KDEB_PKGVERSION="$VERSION-1console1" bindeb-pkg
+# Without the headers: the board doesn't need them, and they'd need Arm copies of this machine's libraries (-d
+# skips the check for those).
+"${MAKE[@]}" KDEB_PKGVERSION="$VERSION-1console1" DPKG_FLAGS=-d \
+  DEB_BUILD_PROFILES="pkg.linux-upstream.nokernelheaders pkg.linux-upstream.nokerneldbg" bindeb-pkg
 ls -l "$WORK"/linux-image-"$VERSION$NAME"_*.deb

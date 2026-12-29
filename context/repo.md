@@ -13,6 +13,8 @@ Claude does the rest with the person.
 - `versions.env` is where versions and names mostly live. A few are repeated elsewhere, with a comment
   where they need to stay in step.
 - `box/` is what gets copied to a new board: a compose file and a small starting configuration.
+- `kernel/` builds a kernel for the board that can run Android in a container. It runs on Linux, not on the Mac or
+  the board, and nothing installs the result yet.
 - `manual/MANUAL.md` is a longer route through the same install, for a person and Claude together, with its
   own helpers in `manual/tools/`. Section 0.4 is a table of what has been tested.
 - `context/` steers builds, and `wiki/` explains the system concept by concept. `.claude/` has the skill that
