@@ -56,3 +56,4 @@ this page.
 ## See also
 
 - [The wipe](the-wipe.md), which misses a hub image built on the board
+- [Keeping things small](keeping-things-small.md): the manual starts the hub without a limit on its log

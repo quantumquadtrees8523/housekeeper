@@ -16,7 +16,8 @@ Afterwards the board works alone on the home's Wi-Fi. [Home Assistant](home-assi
 32 GB of storage, split into a small system partition (9.8 GB, about 3 GB free as shipped) and a larger one at
 `/home/arduino` (about 17 GB free). Docker starts on the small one, and Home Assistant alone unpacks to 2.38 GB.
 That is why [Docker's storage is moved](moving-dockers-storage.md) first. The 2 GB model is laid out
-differently and hasn't been tried.
+differently and hasn't been tried. The storage also wears with every write, so
+[logs and history are kept small](keeping-things-small.md).
 
 **Memory.** The 4 GB board has 3.6 GB to use, less what its own system takes. Home Assistant fits. The larger
 [add-ons](add-ons.md) may not.

@@ -29,6 +29,8 @@ to the hardware.
 containers from a description file, if the board has it. If not, it runs the same service as one long
 `docker run` command. The two have to be kept in step by hand, and the long form has no health check.
 
+Both forms [limit the container's log](keeping-things-small.md) to three files of 10 MB.
+
 **How the script knows it is up.** It asks for a small public page, `manifest.json`, every five seconds, up to
 60 times. If a container with the right name is already running, the stage leaves it alone. A new
 [version number](versions-and-names.md) therefore doesn't reach a running house through `base`.

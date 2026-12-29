@@ -20,6 +20,7 @@ From the repository's notes, which run up to 2026-12-02 and mostly concern one 4
 | [Moving Docker's storage](moving-dockers-storage.md) | once, and checked after a restart |
 | Undoing that move after a failure | with stand-ins only |
 | [Home Assistant](home-assistant.md) from blank | yes |
+| [Limits on the log and history](keeping-things-small.md) | no run noted |
 | [Network settings](network-settings.md) | yes, both routes |
 | [Sunrise and Console](adding-integrations.md) | yes, by more than one way |
 | [Finding devices](learning-the-house.md) | yes, once |
