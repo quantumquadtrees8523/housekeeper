@@ -19,8 +19,9 @@ Things that have shifted, or seem likely to:
 
 - **How the integrations get installed.** The skills, `CLAUDE.md` and the manual don't all agree
   (Marketplace, HACS or copying files in), and it depends on the Home Assistant version.
-- **Whether the hub's image is public.** It needed a GitHub sign-in when last tried. The manual builds the
-  hub on the board instead.
+- **Whether the hub's image is public.** GitHub gave out its manifest without a sign-in on 2026-12-29 (asked
+  from a cloud session, not pulled on a board). It was private a month earlier, and `CLAUDE.md` and the manual
+  are still written for that.
 - **Home Assistant's network settings.** Recent versions keep these in their own storage rather than in
   `configuration.yaml`, and the hub depends on the proxy part of them.
 - **Claiming a hub and the welcome that follows** hadn't been run end to end on a board.
