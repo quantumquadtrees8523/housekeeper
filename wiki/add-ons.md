@@ -45,3 +45,4 @@ image tag was found by reading the two files.
 ## See also
 
 - [What has been tried](what-has-been-tried.md)
+- [Keeping things small](keeping-things-small.md): the manual starts these without a limit on their logs

@@ -12,8 +12,8 @@ them.
    notes imply.
 4. If the person changes a note, the next build follows the new shape.
 
-There are notes on the repository, code style, [the board](the-board.md), the software on it, and where sessions
-run. New [Python](https://www.python.org) follows the
+There are notes on the repository, code style, [the board](the-board.md), the software on it,
+[keeping what it stores small](keeping-things-small.md), and where sessions run. New [Python](https://www.python.org) follows the
 [Google Python Style Guide](https://google.github.io/styleguide/pyguide.html). The older Python and the Bash
 don't have to.
 

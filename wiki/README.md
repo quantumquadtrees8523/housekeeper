@@ -60,6 +60,7 @@ be proved on real hardware, so the repository keeps
 
 - [Secrets](secrets.md): how passwords and tokens stay out of sight.
 - [Changing things safely](changing-things-safely.md): checks, dry runs, repeat runs and undoing.
+- [Keeping things small](keeping-things-small.md): limits on logs and history, so the board doesn't fill up.
 - [The status report](status-report.md): what is done and what is next.
 - [Nothing about one house](house-neutral.md): keeping homes out of a public repository.
 - [What has been tried](what-has-been-tried.md): what has run on a real board and what hasn't.

@@ -39,7 +39,7 @@ seen.
 
 ## In the code
 
-- [`http:` in `configuration.yaml`](../box/homeassistant/configuration.yaml#L14): the block.
+- [`http:` in `configuration.yaml`](../box/homeassistant/configuration.yaml#L24): the block.
 - [`http-apply` in `manual/tools/ha.py`](../manual/tools/ha.py#L235): sends the settings again.
 - [`http/config/promote`](../manual/tools/ha.py#L231): confirms them.
 - [`shutil.copy2` in `remove_http_block.py`](../manual/tools/remove_http_block.py#L8): keeps a copy, then removes
