@@ -59,7 +59,8 @@ builder's depth. Answer any question, then pick up where you were.
    app: it hides the token and saves it only if Home Assistant accepts it. Before installing, say that the
    hub's script runs it with `--privileged --pid host` (root-level control of the board), and get a yes.
    **Check the hub's image first** (`docker manifest inspect ghcr.io/quantumquadtrees8523/console-hub:latest`
-   on the board). On 2026-11-29 it needed a GitHub sign-in, although the skill says it doesn't. If it says
+   on the board). On 2026-11-29 it needed a GitHub sign-in. On 2026-12-30 it no longer did (asked from a cloud session, not a
+   board). If it says
    `unauthorized`, stop and ask its owner to choose: sign the board in (they type a classic GitHub token with
    only `read:packages`, in the Terminal app; worked 2026-11-30; Docker keeps it unencrypted in
    `~/.docker/config.json`), or make the package public, which GitHub can't undo. Never leave a token on a
