@@ -33,10 +33,10 @@ SPOTS_KEPT = 64  # private fields remembered
 YES_SECONDS = 600
 VIEW_SECONDS = 600
 READ_TRIES = 3
-SETUP_TRIES = 4
-SETUP_SECONDS = 90
+SETUP_SECONDS = 600
 KEYS = {'back': 4, 'home': 3, 'enter': 66, 'delete': 67, 'recent': 187}
 _PACKAGE = re.compile(r'[A-Za-z]\w*(\.[A-Za-z]\w*)+')
+# The last line fails until apps can be opened: their storage unlocks late.
 _SETUP = """
 settings put global hide_error_dialogs 1
 settings put global window_animation_scale 0
@@ -47,6 +47,7 @@ settings put system screen_off_timeout 2147483647
 svc power stayon true
 input keyevent 224
 wm dismiss-keyguard
+[ "$(getprop sys.user.0.ce_available)" = true ]
 """
 
 
@@ -97,18 +98,19 @@ class Phone:
     def prepare(self) -> None:
         """Turns off what gets in the way: animations, sleep, the keyboard.
 
-        A phone that has only just started is slow to answer, so each setting
-        gets a few tries of its own. Setting one twice does no harm.
+        A phone says it has started before all of it has, so this keeps trying
+        for a while. Setting something twice does no harm.
         """
+        until = time.monotonic() + SETUP_SECONDS
         for line in _SETUP.strip().splitlines():
-            for attempt in range(SETUP_TRIES):
+            while True:
                 try:
-                    self._adb.shell(line, timeout=SETUP_SECONDS)
+                    self._adb.shell(line, timeout=90)
                     break
                 except adb_lib.AdbError:
-                    if attempt == SETUP_TRIES - 1:
+                    if time.monotonic() > until:
                         raise
-                    time.sleep(self._settle)
+                    time.sleep(self._settle * 5)
 
     # --- reading ----------------------------------------------------------
 
