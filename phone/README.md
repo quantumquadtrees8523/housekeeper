@@ -125,7 +125,17 @@ cd phone && python3 -m pytest          # the rules, against a pretend phone: sec
 `tests/live_test.py` signs in to a pretend maker's app (`tests/stand_in/`) on a real Android and uses it. How to run it
 is at the top of the file.
 
-**Tried so far (2026-12-31):** being worked on; the live test hasn't passed from start to end yet.
+**Tried (2026-12-31), on a computer without KVM, so with Android running in slow motion:**
+
+| Part | Tried |
+|---|---|
+| The live test's 19 steps, in the container with `aosp` | yes, all pass |
+| Shutting the container down and starting it again, still signed in | yes |
+| Watching, taking over and giving back on `/view`, against the real Android | yes |
+| `play`: starts, with Google Play on its home screen | yes |
+| `play`: Google Play opening, signing in, installing an app | no. It was too slow to open there |
+| Any maker's own app | no |
+| `docker compose up`, and running with KVM | no. The file was checked, and the container started by hand with the same limits |
 
 ## What's left
 
