@@ -33,9 +33,9 @@ I
 rm -f "$ANDROID_AVD_HOME"/phone.avd/*.lock   # left by a power cut; only one phone ever uses this folder
 
 adb start-server >/dev/null 2>&1
-# What the emulator prints is not kept: it can name what apps do.
+# Of what the emulator prints, only its first few errors are shown. The rest isn't kept: it can name what apps do.
 emulator -avd phone "${SPEED[@]}" -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
-  -gpu swiftshader_indirect >/dev/null 2>&1 &
+  -gpu swiftshader_indirect > >(grep --line-buffered -m 10 -E '^(ERROR|FATAL|PANIC)' >&2; cat >/dev/null) 2>&1 &
 PHONE=$!
 # Android shuts itself down, the way a phone does, so that what apps just saved is written. The emulator's own
 # "kill" is like pulling out the battery, so it's only for when that takes too long.

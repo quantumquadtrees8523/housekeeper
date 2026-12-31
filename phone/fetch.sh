@@ -22,4 +22,5 @@ get() {
 get emulator-linux_x64-16970787.zip a4405349d8a9c52136ab7861e5331dc40e85574bd91cb8889a298a2ff4c52e26 "$TO"
 get platform-tools_r37.0.3-linux.zip 214548146cadb2ca3508143d8a1d4be4c59de5bb837253e3ede89ed74cf450d1 "$TO"
 get "$FILE" "$SUM" "$TO/system-images/android-30/$KIND"
+chmod -R a+rX "$TO"   # some come packed for root only, and the phone doesn't run as root
 echo "$KIND" > "$TO/housekeeper-kind"
