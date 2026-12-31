@@ -61,7 +61,8 @@ and then a person signs in to it once. Two limits remain, and nothing here tries
 
 - **An app may refuse to run.** Its maker can ask Google, through
   [Play Integrity](https://developer.android.com/google/play/integrity), whether the phone is a certified one. This
-  one isn't. The first one tried, [WiZ](https://www.wizconnected.com)'s, opened all the same.
+  one isn't. The first two tried, [WiZ](https://www.wizconnected.com)'s and [Lutron](https://www.lutron.com)'s,
+  opened all the same.
 - **Google decides who may ship Google Play.** Trying it on one's own machine and supplying it to other people's
   houses are different things. The second needs an answer from Google before it is built on.
 
@@ -75,14 +76,14 @@ account they go against Google's terms.
 - [`def fill`](../phone/console_phone/phone.py#L304): where a password goes in, and what is checked first.
 - [`class ReadScreen`](../phone/reader/ReadScreen.java#L19): the reader for screens that move.
 - [`def veil` in `screen.py`](../phone/console_phone/screen.py#L107): takes secrets out of what is read.
-- [`The requests` in the README](../phone/README.md#L103): every request and every refusal.
+- [`The requests` in the README](../phone/README.md#L104): every request and every refusal.
 - [`live_test.py`](../phone/tests/live_test.py#L6): nineteen checks on a real Android, with a pretend maker's app.
 
 ## How sure this is
 
-The rules were read in the code, and the nineteen checks passed on a real Android both ways of running it. One maker's
-app was installed from Google Play and opened, and its first screen was read. Nobody has signed in to it, and no real
-house has been used. The claims about where it could live come from trials on 2026-12-31
+The rules were read in the code, and the nineteen checks passed on a real Android both ways of running it. Two makers'
+apps were installed from Google Play and opened, and their first screens were read. Nobody has signed in to them, and
+no real house has been used. The claims about where it could live come from trials on 2026-12-31
 where the table says tried, and from reading otherwise.
 
 ## See also

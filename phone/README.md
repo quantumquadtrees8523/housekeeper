@@ -79,7 +79,8 @@ The service reaches it with `CONSOLE_PHONE_SERIAL=127.0.0.1:5555`, after `adb co
 | Shutting it down and starting it again | still signed in to the pretend app |
 | Google Play added | starts, updates itself to current versions, and shows Google's sign-in page. The container used about 2.2 GB |
 | Signing in to Google, by the person on `/view` | yes. Google didn't ask for the phone to be registered |
-| A device maker's app: WiZ | installed from Google Play, opened, and its first screen read. Signing in to it, and using a light: no |
+| Device makers' apps: WiZ and Lutron | installed from Google Play, opened, and their first screens read. Signing in to them, and using a light: no |
+| Waking from about 40 minutes asleep | 5 seconds, then about a minute of being slow while Android catches up |
 
 ## The rules it keeps
 
