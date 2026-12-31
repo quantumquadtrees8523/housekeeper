@@ -2,3 +2,7 @@
 manual/parity-213/
 .DS_Store
 .claude/settings.local.json
+
+# The phone service: its token, and what Python leaves behind.
+phone/phone-token
+__pycache__/

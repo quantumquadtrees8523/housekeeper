@@ -1,0 +1,175 @@
+"""The rules an agent can't talk its way round."""
+
+import pytest
+
+from console_phone import adb as adb_lib
+from console_phone import phone as phone_lib
+from tests import fakes
+
+APP = 'com.example.lights'
+DOOR = fakes.node('Button', '[0,400][720,500]', text='Unlock door')
+LAMP = fakes.node('Switch', '[0,200][720,300]', text='Lamp', checkable='true')
+SECRET = fakes.node('EditText', '[0,600][720,700]', text='', password='true',
+                    content_desc='Password')
+EMAIL = fakes.node('EditText', '[0,700][720,800]', text='old', hint='Email')
+SIGN_IN = fakes.node('Button', '[0,800][720,900]', text='Sign in')
+EVERY = list(phone_lib.ALONE)
+
+
+@pytest.fixture(name='adb')
+def _adb():
+    return fakes.FakeAdb(
+        fakes.screen(LAMP, DOOR, SECRET, EMAIL, SIGN_IN))
+
+
+@pytest.fixture(name='phone')
+def _phone(adb):
+    return phone_lib.Phone(adb, settle_seconds=0)
+
+
+def _refused(reason, call, *args, **more):
+    with pytest.raises(phone_lib.Refused) as refused:
+        call(*args, **more)
+    assert refused.value.reason == reason
+    return refused.value.more
+
+
+def test_a_lamp_goes_without_a_yes(adb, phone):
+    phone.press(phone.look()['screen'], 1, ['free', 'low'])
+    assert adb.done == [('tap', 360, 250)]
+
+
+def test_a_lock_waits_at_every_level_and_nobody_can_let_it_through(adb, phone):
+    seen = phone.look()['screen']
+    _refused('needs_yes', phone.press, seen, 2, EVERY)
+    _refused('schema', phone.press, seen, 2, ['always'])
+    _refused('bad_yes', phone.press, seen, 2, EVERY, yes='made up')
+    assert not adb.done
+
+
+def test_a_yes_works_once_and_for_that_button_only(adb, phone):
+    seen = phone.look()['screen']
+    yes = _refused('needs_yes', phone.press, seen, 2, [])['yes']
+    _refused('bad_yes', phone.press, seen, 1, [], yes=yes)
+    _refused('bad_yes', phone.press, seen, 2, [], yes=yes)  # used up
+    yes = _refused('needs_yes', phone.press, seen, 2, [])['yes']
+    seen = phone.press(seen, 2, [], yes=yes)['screen']
+    _refused('bad_yes', phone.press, seen, 2, [], yes=yes)
+    assert len(adb.done) == 1
+
+
+def test_nothing_is_pressed_when_the_screen_changed(adb, phone):
+    seen = phone.look()['screen']
+    adb.xml = fakes.screen(LAMP.replace('Lamp', 'Door lock'))
+    _refused('changed', phone.press, seen, 1, EVERY)
+    _refused('old_screen', phone.press, 'another', 1, EVERY)
+    assert not adb.done
+
+
+def test_a_switch_that_was_flipped_meanwhile_isnt_flipped_back(adb, phone):
+    seen = phone.look()['screen']
+    adb.xml = adb.xml.replace('checked="false"', 'checked="true"')
+    _refused('changed', phone.press, seen, 1, EVERY)
+
+
+def test_a_password_goes_only_where_it_belongs(adb, phone):
+    seen = phone.look()['screen']
+    _refused('wrong_app', phone.fill, seen, 3, 'blue horse 9', 'com.other.app')
+    _refused('person_only', phone.fill, seen, 4, 'blue horse 9', APP)
+    _refused('person_only', phone.write, seen, 3, 'a guess')
+    _refused('too_short', phone.fill, seen, 3, '1234', APP)
+    _refused('cant_type', phone.fill, seen, 3, 'pässword', APP)
+    assert not adb.done
+
+
+def test_a_filled_password_never_comes_back(adb, phone):
+    phone.fill(phone.look()['screen'], 3, 'blue horse 9', APP)
+    assert ('type', 'blue horse 9') in adb.done
+    adb.xml = fakes.screen(
+        fakes.node('TextView', '[0,0][700,50]', text='Bad: blue horse 9'))
+    assert 'blue' not in str(phone.look())
+
+
+def test_a_private_field_stays_private_when_an_app_shows_it(adb, phone):
+    bare = {'class': 'android.widget.EditText'}
+    adb.xml = fakes.screen(fakes.node(
+        'EditText', '[0,600][720,700]', text='•••••', password='true', **bare))
+    phone.look()
+    adb.xml = fakes.screen(fakes.node(
+        'EditText', '[0,600][720,700]', text='what they typed', **bare))
+    assert 'typed' not in str(phone.look())
+
+
+def test_a_code_somebody_typed_isnt_taken_for_a_name(adb, phone):
+    for said in ('Verification code', '314159'):
+        adb.xml = fakes.screen(fakes.node(
+            'EditText', '[0,600][720,700]', text=said))
+        text = phone.look()['text']
+    assert '314159' not in text and '“Verification code” (filled in' in text
+
+
+def test_signing_in_needs_no_yes_only_with_the_filled_password(adb, phone):
+    empty, seen = adb.xml, phone.look()['screen']
+    _refused('needs_yes', phone.press, seen, 5, [])
+    bare = 'text="" resource-id="" class="android.widget.EditText"'
+    full = empty.replace(bare, bare.replace('text=""', 'text="••••"'))
+    adb.type = lambda text: setattr(adb, 'xml', full)
+    seen = phone.fill(seen, 3, 'blue horse 9', APP)['screen']
+    seen = phone.press(seen, 5, [])['screen']
+    _refused('needs_yes', phone.press, seen, 5, [])  # once
+    seen = phone.fill(seen, 3, 'blue horse 9', APP)['screen']
+    adb.xml = empty  # it's gone: another screen, or a refusal
+    _refused('needs_yes', phone.press, phone.look()['screen'], 5, [])
+
+
+def test_writing_replaces_what_was_there(adb, phone):
+    phone.write(phone.look()['screen'], 4, 'someone@example.com')
+    assert adb.done[1:] == [('clear', 3), ('type', 'someone@example.com')]
+
+
+def test_the_agent_has_no_part_in_the_persons_turn(adb, phone):
+    seen = phone.look()['screen']
+    phone.view()
+    phone.drive(True)
+    for call, args in ((phone.look, ()), (phone.press, (seen, 1, EVERY)),
+                       (phone.back, ()), (phone.open, (APP,)),
+                       (phone.scroll, ('down',))):
+        _refused('theirs', call, *args)
+    phone.touch({'x': 5, 'y': 6})
+    phone.view()  # a new way in doesn't take it from them
+    _refused('theirs', phone.look)
+    phone.drive(False)
+    _refused('not_theirs', phone.touch, {'x': 5, 'y': 6})
+    _refused('old_screen', phone.press, seen, 1, EVERY)
+    assert adb.done == [('tap', 5, 6)]
+
+
+@pytest.mark.parametrize('app', [
+    'x; rm -rf /', "a.b'", 'nodots', None, 'a.b\nc', 'a.' + 'b' * 300])
+def test_an_app_is_an_id_and_nothing_else(adb, phone, app):
+    for call in (phone.open, phone.store, phone.forget):
+        _refused('schema', call, app)
+    assert not adb.scripts
+
+
+def test_apps_that_arent_there(phone):
+    _refused('not_installed', phone.open, 'com.other.app')
+    _refused('no_store', phone.store, 'com.other.app')
+
+
+def test_typing_travels_on_standard_input(monkeypatch):
+    ran = []
+
+    def run(command, **more):
+        ran.append((command, more['input']))
+        return type('Done', (), {'returncode': 0, 'stdout': b''})
+
+    monkeypatch.setattr(adb_lib.subprocess, 'run', run)
+    adb_lib.Adb('one').type("a %s b'c")
+    (command, script), = ran
+    assert not any('b' in word and "'" in word for word in command)
+    assert script.decode().splitlines() == [
+        "input text a%s%", "input text 's%sb'\"'\"'c'"]
+    with pytest.raises(adb_lib.AdbError):
+        adb_lib.Adb('one').type('line\nbreak')
+    assert len(ran) == 1

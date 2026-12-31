@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="house.standin">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="30"/>
+  <application android:label="Stand-in Lights" android:theme="@android:style/Theme.Material.Light">
+    <activity android:name=".Main" android:exported="true">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

@@ -75,6 +75,11 @@ runs in the background when a Claude Code session finishes a turn and the main b
 was last checked. Updates merge themselves, and only touch `wiki/`. The hook needs a GitHub account that can push
 here, so it does nothing in anyone else's clone.
 
+## The house's phone (not part of the install)
+
+[`phone/`](phone/README.md) is an Android phone, in software, for things that only have a phone app. The board can't
+run it, and Console doesn't use it yet. Its README says what it needs and what has been tried.
+
 ## Tried on a real board
 
 On one 4 GB UNO Q (Debian 13): adb from a Mac, Docker without a password (it was already there), and the

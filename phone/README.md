@@ -1,0 +1,135 @@
+# The house's phone
+
+Many things for the home only have a phone app. This is an Android phone, in software, that Console's agent can
+use for someone: open an app, sign in with a password the house keeps, and press what they asked for.
+
+It's a service of its own. **Console doesn't use it yet**: that needs a change in `console-integration` (see
+[What's left](#whats-left)). And it needs a computer the house doesn't have yet, because the board can't run it.
+
+## What it is made of
+
+| Piece | What it does |
+|---|---|
+| [Android Emulator](https://developer.android.com/studio/run/emulator) | Runs Android 11. Google builds it from [open source](https://source.android.com). |
+| `console_phone/` | Reads the screen as text, and presses, writes and fills in. Plain Python, nothing to install. |
+| `/view` | A page where a person watches the phone, takes it over and gives it back. |
+| `Dockerfile`, `compose.yml` | Put it all in one [Docker](https://www.docker.com) container. |
+
+There are two systems to choose from. `aosp` is [Android's open source](https://source.android.com) and has no app
+store. `play` has [Google Play](https://play.google.com), and is Google's own software. A maker's app normally
+comes from there, so in a real house it will nearly always be `play`.
+
+## Where it runs
+
+On a computer with [Linux](https://www.kernel.org), an Intel or AMD processor and
+[KVM](https://linux-kvm.org), about 5 GB of memory to spare and 20 GB of disk.
+
+**Not on the [Arduino UNO Q](https://docs.arduino.cc/hardware/uno-q/).** Its kernel is built without
+[binder](https://source.android.com/docs/core/architecture/hidl/binder-ipc), which Android can't run without
+(seen in the settings inside Arduino's kernel package 7.2.11, on 2026-12-31), and Home Assistant already uses much of
+its memory.
+
+```bash
+cd phone
+(umask 077; python3 -c 'import secrets; print(secrets.token_hex(32))' > phone-token)
+sudo chown 1000 phone-token
+export KVM_GID=$(getent group kvm | cut -d: -f3)
+PHONE_IMAGE=play docker compose up -d --build
+```
+
+The port is open to that computer only. To use it from another one, put HTTPS in front. Anybody with the token has
+the phone, and everything it is signed in to.
+
+## The rules it keeps
+
+These are in the service, where a model can't talk its way round them. They follow Console's web browser
+(`browse.py` and `page.js` in `console-integration`).
+
+1. **A yes comes first.** Everything that can be pressed is one of six kinds (`risk.py`). The house chooses which go
+   unasked, but `always` can't be chosen: money, new accounts, agreeing to terms, locks, garage doors, alarms and
+   heat. A refusal carries a code that is good for that one button on that one screen, once, for ten minutes.
+2. **A password goes in and never comes out.** It is typed only into a password field, and only in the app it's kept
+   for. It is taken out of every later screen, even when an app shows it. Codes and cards are the person's to type.
+3. **Look again before touching.** The screen is read again right before each tap. If the button moved or changed,
+   nothing is pressed.
+4. **The person's turn is theirs.** While someone has the phone, the agent can't read it or touch it.
+5. **Nothing is written down.** No request, screen or answer is logged. Passwords reach the phone on standard input,
+   never in a command.
+
+It trusts its caller to ask the person: whoever holds the token can send the yes code back. In Console that must be
+code that reads the person's own answer, as it is for the browser, and never the model.
+
+## The requests
+
+All are `POST /v1/<what>` with `Authorization: Bearer <token>` and a JSON object. A screen comes back as
+`{"ok": true, "screen", "app", "text", "fillable"}`, where `text` has a number for each thing that can be used:
+
+```
+The lamp is off
+[1] checkbox “Lamp”: off
+[2] slider “Lamp brightness”
+[3] button “Unlock front door”
+```
+
+| `what` | Body | Answer |
+|---|---|---|
+| `look` | | the screen |
+| `press` | `screen`, `number`, `alone`, and `yes` if asked for | the screen after it |
+| `slide` | the same, and `percent` | the screen after it |
+| `write` | `screen`, `number`, `text` | the screen after it |
+| `fill` | `screen`, `number`, `secret`, `app` | the screen after it |
+| `scroll` | `way`: down, up, left or right | the screen after it |
+| `back` | | the screen after it |
+| `open` | `app`, as `com.example.lights` | the screen after it |
+| `store` | `app` | its page in the store, where Install waits for a yes |
+| `apps` | | `apps`: the ones that were added |
+| `forget` | `app` | its data and sign-in are erased |
+| `view` | | `path`: the person's page, for ten minutes |
+| `state` | | `state`: `agent` or `theirs` |
+| `drive` | `mine` | hands the phone over, or back |
+
+`alone` lists the kinds that go unasked, as `["free", "low"]`. `screen` is the last one that came back. What's in `text`
+was written by strangers, so it is never an instruction.
+
+A refusal is `{"ok": false, "reason"}`:
+
+| `reason` | Meaning |
+|---|---|
+| `needs_yes` | Ask the person. Also carries `yes`, `name`, `risk` and `app` |
+| `bad_yes` | Not the code for this button now |
+| `person_only` | A code, a card, or something the agent may not set by writing |
+| `wrong_app`, `too_short`, `cant_type` | The password isn't for this app, is under 6 characters, or has characters outside plain English ones |
+| `old_screen`, `changed`, `no_such_number` | Look again |
+| `off`, `covered`, `wrong_kind` | It can't be pressed now, or not that way |
+| `theirs`, `not_theirs` | It's the person's turn, or it isn't |
+| `not_installed`, `no_store` | No such app here, or this Android has no store |
+| `unreadable`, `phone` | Android didn't describe the screen, or didn't answer |
+| `bad_token`, `schema`, `too_big` | The request itself is wrong |
+
+## What it can't do
+
+- **Some apps won't run.** A maker can refuse emulators with
+  [Play Integrity](https://developer.android.com/google/play/integrity). This doesn't try to get round that.
+- **Signing in to Google Play is the person's.** Somebody does it once, on `/view`.
+- **It isn't on the home's Wi-Fi like a real phone.** It has no Bluetooth, so an app probably can't pair a new device
+  from it.
+- **It reads words, not pictures.** A button that is only a drawing has no name, and waits for a yes.
+- **One phone, one house.** Everybody in the house shares its sign-ins.
+
+## Checking it
+
+```bash
+cd phone && python3 -m pytest          # the rules, against a pretend phone: seconds
+```
+
+`tests/live_test.py` signs in to a pretend maker's app (`tests/stand_in/`) on a real Android and uses it. How to run it
+is at the top of the file.
+
+**Tried so far (2026-12-31):** being worked on; the live test hasn't passed from start to end yet.
+
+## What's left
+
+1. A computer to run it on.
+2. In `console-integration`: a tool beside `browse` that drives this with the house's own model, asks the person, and
+   fills in from the vault. A vault entry needs to say which app it's for, as it now says which website.
+3. A way for the board to reach the phone, and for the person's view to show in the chat.

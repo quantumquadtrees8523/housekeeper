@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The house's phone</title>
+<style>
+  :root { color-scheme: light dark; font: 16px/1.4 system-ui, sans-serif; }
+  body { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; background: Canvas; color: CanvasText; }
+  header, footer { display: flex; gap: .5rem; padding: .5rem .75rem; align-items: center; justify-content: center; flex-wrap: wrap; }
+  p { margin: 0; flex: 1 1 12rem; }
+  main { min-height: 0; display: flex; align-items: center; justify-content: center; padding: 0 .75rem; }
+  img { max-width: 100%; max-height: 100%; box-sizing: border-box; border-radius: 12px; border: 1px solid GrayText; touch-action: none; user-select: none; }
+  img:not([src]) { visibility: hidden; }
+  body.mine img { border: 3px solid #2f7cf6; }
+  button, input { font: inherit; min-height: 44px; padding: 0 1rem; border-radius: 10px; border: 1px solid GrayText; background: ButtonFace; color: ButtonText; }
+  #turn { background: #2563eb; color: #fff; border-color: #2563eb; }
+  input { flex: 1 1 10rem; min-width: 0; background: Field; color: FieldText; }
+  body:not(.mine) footer { visibility: hidden; }
+</style>
+<header>
+  <p id="says" role="status">Connecting…</p>
+  <button id="turn" hidden>Take over</button>
+</header>
+<main><img id="phone" alt="The phone's screen" draggable="false"></main>
+<footer>
+  <input id="text" type="password" aria-label="Type on the phone" placeholder="Type here, then Send" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <button id="send">Send</button>
+  <button data-key="delete">Delete</button>
+  <button data-key="back">Back</button>
+  <button data-key="home">Home</button>
+</footer>
+<script src="/view.js"></script>
+</html>

@@ -1,10 +1,10 @@
 # What's in the repository
 
-Last checked: 2026-12-24, by reading the files.
+Last checked: 2026-12-31, by reading the files.
 
-Mostly Bash, with a little Python and a lot of careful prose. There's no build step, package manager, CI or
-test suite. The product is a conversation: scripts do the parts that should go the same way every time, and
-Claude does the rest with the person.
+Mostly Bash, with a little Python and a lot of careful prose. Outside `phone/` there's no build step or test
+suite, and nowhere is there CI. The product is a conversation: scripts do the parts that should go the same
+way every time, and Claude does the rest with the person.
 
 - `setup-chip.sh` and `reset-chip.sh` run on the Mac and are roughly each other's inverse. With no arguments,
   setup only reports; reset lists what it would remove and asks first.
@@ -15,6 +15,9 @@ Claude does the rest with the person.
 - `box/` is what gets copied to a new board: a compose file and a small starting configuration.
 - `manual/MANUAL.md` is a longer route through the same install, for a person and Claude together, with its
   own helpers in `manual/tools/`. Section 0.4 is a table of what has been tested.
+- `phone/` is separate from the install: an Android phone in a container that Console's agent is meant to use
+  for apps, with its own README. It's in Python, has tests (`python3 -m pytest` in the folder), and runs on a
+  computer with KVM, not on the board. Nothing uses it yet.
 - `context/` steers builds, and `wiki/` explains the system concept by concept. `.claude/` has the skill that
   writes the wiki and the hook that runs it.
 

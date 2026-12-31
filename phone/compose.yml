@@ -1,0 +1,37 @@
+# The house's phone, on a Linux computer with KVM. Not on the UNO Q: README.md says why.
+#   docker compose up -d --build
+services:
+  phone:
+    build:
+      context: .
+      args:
+        IMAGE: ${PHONE_IMAGE:-aosp}   # or play, for an app store
+    image: housekeeper-phone:${PHONE_IMAGE:-aosp}
+    container_name: housekeeper-phone
+    restart: unless-stopped
+    devices:
+      - /dev/kvm
+    group_add:
+      - ${KVM_GID:?the number of the kvm group on this computer - getent group kvm | cut -d: -f3}
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 5g
+    shm_size: 256m
+    # A log is a circle: three files of 10 MB, the oldest written over.
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+    stop_grace_period: 1m
+    environment:
+      CONSOLE_PHONE_BIND: 0.0.0.0     # inside the container; the port below decides who can reach it
+      CONSOLE_PHONE_TOKEN_FILE: /run/secrets/phone_token
+    secrets: [phone_token]
+    ports:
+      - "127.0.0.1:8790:8790"         # this computer only. Never open it to the internet without HTTPS in front
+    volumes:
+      - phone:/data                   # the apps and their sign-ins. At most PHONE_STORAGE, 6 GB, and a little more
+volumes:
+  phone:
+secrets:
+  phone_token:
+    file: ./phone-token               # made once: see README.md. It's in .gitignore
