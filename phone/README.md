@@ -13,6 +13,7 @@ It's a service of its own. **Console doesn't use it yet**: that needs a change i
 |---|---|
 | [Android Emulator](https://developer.android.com/studio/run/emulator) | Runs Android 11. Google builds it from [open source](https://source.android.com). |
 | `console_phone/` | Reads the screen as text, and presses, writes and fills in. Plain Python, nothing to install. |
+| `reader/` | The small program it puts on the phone to read a screen that never stops moving, which Android's own can't. `build.sh` there makes `console_phone/reader.jar` |
 | `/view` | A page where a person watches the phone, takes it over and gives it back. |
 | `Dockerfile`, `compose.yml` | Put it all in one [Docker](https://www.docker.com) container. |
 
@@ -72,12 +73,13 @@ The service reaches it with `CONSOLE_PHONE_SERIAL=127.0.0.1:5555`, after `adb co
 |---|---|
 | Android starting, with the machine already on | 6 seconds with 4 GB, 20 or less with 2 GB |
 | Memory in the container | 575 MB just started, about 1.1 GB with real apps open |
-| The live test's 19 steps | all pass with 4 GB and with 2 GB, in 73 seconds |
+| The live test's 19 steps | all pass with 4 GB and with 2 GB, in 73 seconds. Later, with `reader/`, all pass in 88 with 4 GB. One run beside a second Android on the same 4 GB machine failed halfway |
 | Home Assistant's own app, and VLC's ARM-only build | installed, and opened to their first screen |
 | Suspending the machine (4 GB) | asleep in 3.7 seconds, awake in 0.8, with the same app still on the screen |
 | Shutting it down and starting it again | still signed in to the pretend app |
 | Google Play added | starts, updates itself to current versions, and shows Google's sign-in page. The container used about 2.2 GB |
-| Signing in to Google, and any device maker's app | no |
+| Signing in to Google, by the person on `/view` | yes. Google didn't ask for the phone to be registered |
+| A device maker's app: WiZ | installed from Google Play, opened, and its first screen read. Signing in to it, and using a light: no |
 
 ## The rules it keeps
 
@@ -173,12 +175,12 @@ is at the top of the file.
 | Watching, taking over and giving back on `/view`, against the real Android | yes |
 | `play`: starts, with Google Play on its home screen | yes |
 | `play`: Google Play opening, signing in, installing an app | no. It was too slow to open there |
-| Any device maker's own app | no |
+| Any device maker's own app | not on the emulator |
 | `docker compose up`, and running with KVM | no. The file was checked, and the container started by hand with the same limits |
 
 ## What's left
 
-1. Choosing where it lives, and seeing whether makers' apps accept it there.
+1. Choosing where it lives, and using a maker's app there with a real account and a real device.
 2. In `console-integration`: a tool beside `browse` that drives this with the house's own model, asks the person, and
    fills in from the vault. A vault entry needs to say which app it's for, as it now says which website.
 3. A way for the board to reach the phone, and for the person's view to show in the chat.

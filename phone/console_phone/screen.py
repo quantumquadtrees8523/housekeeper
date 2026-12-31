@@ -173,9 +173,24 @@ class _Reader:
             return 'choice'
         if sort in _CHECKS or node.get('checkable') == 'true':
             return 'checkbox'
-        if node.get('clickable') == 'true' or sort.endswith('Button'):
+        if node.get('clickable') == 'true':
+            return 'button'
+        if sort.endswith('Button') and not self._marks_parent(node):
             return 'button'
         return None
+
+    def _marks_parent(self, node: ElementTree.Element) -> bool:
+        """Whether this only says that what it's in is a button.
+
+        Jetpack Compose, which many apps are made with, draws one button as
+        two things: what is pressed, and a "Button" without words inside it.
+        Taken for a second button, it would seem to cover the first.
+        """
+        parent = self._parents.get(node)
+        return (parent is not None and parent.get('clickable') == 'true'
+                and not _clean(node.get('text'))
+                and not _clean(node.get('content-desc'))
+                and len(node) == 0)
 
     def _id(self, node: ElementTree.Element) -> str:
         """The app maker's own name for it, in words."""

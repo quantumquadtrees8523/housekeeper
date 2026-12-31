@@ -204,6 +204,24 @@ def test_a_message_that_an_app_is_slow_is_waited_away(adb, phone):
     assert phone.look()['app'] == APP
 
 
+@pytest.mark.parametrize('ours_works', [True, False])
+def test_a_moving_screen_is_read_by_our_own_reader_first(monkeypatch, ours_works):
+    ran = []
+
+    def run(command, **_):
+        ran.append(command[-1] if 'ReadScreen' in command[-1] else command[4:])
+        ours = 'ReadScreen' in command[-1]
+        said = b'' if ours and not ours_works else fakes.screen().encode()
+        return type('Done', (), {'returncode': 0, 'stdout': said})
+
+    monkeypatch.setattr(adb_lib.subprocess, 'run', run)
+    one = adb_lib.Adb('one')
+    one.add_reader()
+    ran.clear()
+    assert '<hierarchy' in one.dump()
+    assert 'ReadScreen' in ran[0] and len(ran) == (1 if ours_works else 2)
+
+
 def test_typing_travels_on_standard_input(monkeypatch):
     ran = []
 

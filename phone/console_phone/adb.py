@@ -7,10 +7,16 @@ be a password.
 
 from __future__ import annotations
 
+import base64
+import importlib.resources
 import shlex
 import subprocess
 
 DUMP_MAX_BYTES = 5_000_000
+_READER = '/data/local/tmp/console-reader.jar'  # built from reader/
+_READ = ('exec-out',
+         f'CLASSPATH=/system/framework/uiautomator.jar:{_READER}'
+         ' app_process / ReadScreen /dev/stdout')
 _DELETE = '67'
 _MOVE_END = '123'
 
@@ -29,6 +35,7 @@ class Adb:
 
     def __init__(self, serial: str, binary: str = 'adb') -> None:
         self._command = [binary, '-s', serial]
+        self._reads_moving = False
 
     def _run(
         self, *words: str, stdin: str | None = None, timeout: float = 30
@@ -66,15 +73,35 @@ class Adb:
         out = self._run('shell', '-T', 'sh', stdin=script + '\n', timeout=timeout)
         return out.decode(errors='replace')
 
+    def add_reader(self) -> None:
+        """Puts our own screen reader on the phone.
+
+        Android's gives up on a screen where something never stops moving.
+
+        Raises:
+          AdbError: If the phone didn't take it.
+        """
+        jar = importlib.resources.files('console_phone') / 'reader.jar'
+        self.shell(f'echo {base64.b64encode(jar.read_bytes()).decode()}'
+                   f' | base64 -d > {_READER}')
+        self._reads_moving = True
+
     def dump(self, timeout: float = 45) -> str:
         """Returns the screen as Android's own XML description of it.
 
         Raises:
-          AdbError: If the screen can't be described, for example because
-            something on it never stops moving.
+          AdbError: If the screen can't be described.
         """
-        out = self._run('exec-out', 'uiautomator', 'dump', '/dev/tty',
-                        timeout=timeout)
+        if self._reads_moving:
+            try:
+                return self._described(*_READ, timeout=timeout)
+            except AdbError:
+                pass  # Android's own may still manage
+        return self._described('exec-out', 'uiautomator', 'dump', '/dev/tty',
+                               timeout=timeout)
+
+    def _described(self, *words: str, timeout: float) -> str:
+        out = self._run(*words, timeout=timeout)
         start, end = out.find(b'<?xml'), out.rfind(b'</hierarchy>')
         if start < 0 or end < 0 or len(out) > DUMP_MAX_BYTES:
             raise AdbError('the screen could not be read')

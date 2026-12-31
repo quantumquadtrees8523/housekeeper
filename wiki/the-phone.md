@@ -33,6 +33,10 @@ A model can be talked into things, so the rules are in the service, where talk d
 is taken out of every later screen, even if the app shows it. This is the same promise as
 [elsewhere in the system](secrets.md).
 
+**It reads what Android can't.** Android's own tool for describing a screen waits for it to hold still, and gives up
+if something always moves, as on many apps' first screens. The service brings a small reader of its own that waits a
+few seconds and then reads anyway.
+
 **A person can take over.** A page shows the phone's screen, and while someone has it the agent can neither look nor
 press. That is how a person signs in to something themselves, such as [Google Play](https://play.google.com).
 
@@ -57,7 +61,7 @@ and then a person signs in to it once. Two limits remain, and nothing here tries
 
 - **An app may refuse to run.** Its maker can ask Google, through
   [Play Integrity](https://developer.android.com/google/play/integrity), whether the phone is a certified one. This
-  one isn't.
+  one isn't. The first one tried, [WiZ](https://www.wizconnected.com)'s, opened all the same.
 - **Google decides who may ship Google Play.** Trying it on one's own machine and supplying it to other people's
   houses are different things. The second needs an answer from Google before it is built on.
 
@@ -67,16 +71,18 @@ account they go against Google's terms.
 ## In the code
 
 - [`def of` in `risk.py`](../phone/console_phone/risk.py#L90): sorts a button into one of the six kinds.
-- [`class Phone` in `phone.py`](../phone/console_phone/phone.py#L84): what the agent and the person can do.
-- [`def fill`](../phone/console_phone/phone.py#L301): where a password goes in, and what is checked first.
+- [`class Phone` in `phone.py`](../phone/console_phone/phone.py#L85): what the agent and the person can do.
+- [`def fill`](../phone/console_phone/phone.py#L304): where a password goes in, and what is checked first.
+- [`class ReadScreen`](../phone/reader/ReadScreen.java#L19): the reader for screens that move.
 - [`def veil` in `screen.py`](../phone/console_phone/screen.py#L107): takes secrets out of what is read.
-- [`The requests` in the README](../phone/README.md#L101): every request and every refusal.
+- [`The requests` in the README](../phone/README.md#L103): every request and every refusal.
 - [`live_test.py`](../phone/tests/live_test.py#L6): nineteen checks on a real Android, with a pretend maker's app.
 
 ## How sure this is
 
-The rules were read in the code, and the nineteen checks passed on a real Android both ways of running it. No device
-maker's app has been used yet, and no real house. The claims about where it could live come from trials on 2026-12-31
+The rules were read in the code, and the nineteen checks passed on a real Android both ways of running it. One maker's
+app was installed from Google Play and opened, and its first screen was read. Nobody has signed in to it, and no real
+house has been used. The claims about where it could live come from trials on 2026-12-31
 where the table says tried, and from reading otherwise.
 
 ## See also

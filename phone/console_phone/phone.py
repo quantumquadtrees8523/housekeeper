@@ -15,6 +15,7 @@ the number of what to press. The rules it can't talk its way round are here:
 from __future__ import annotations
 
 import dataclasses
+import functools
 import re
 import secrets as random
 import threading
@@ -109,10 +110,12 @@ class Phone:
         for a while. Setting something twice does no harm.
         """
         until = time.monotonic() + SETUP_SECONDS
-        for line in _SETUP.strip().splitlines():
+        steps = [functools.partial(self._adb.shell, line, timeout=90)
+                 for line in _SETUP.strip().splitlines()]
+        for step in [*steps, self._adb.add_reader]:
             while True:
                 try:
-                    self._adb.shell(line, timeout=90)
+                    step()
                     break
                 except adb_lib.AdbError:
                     if time.monotonic() > until:

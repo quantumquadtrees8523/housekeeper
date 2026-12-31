@@ -33,6 +33,8 @@ small adapter finds them by name as the module loads, and refuses to load if one
   so this has to happen by itself at start if it's to be relied on. A much newer kernel may need the adapter changed.
 - **One house, one machine.** The container runs with full rights over a kernel it shares. An app that broke out of
   Android would have the machine, so no two houses should be on the same one.
+- **One phone, one machine, for speed too.** With two of these on a 4 GB machine, the nineteen checks once failed
+  halfway. Alone on it, they passed.
 - **Its adb has no password**, so it listens only inside the machine.
 
 ## What it was like
@@ -58,8 +60,11 @@ buttons, until it's told not to press any.
 
 redroid comes without [Google Play](https://play.google.com). A script takes the store, and the two Google services it
 stands on, out of the Android 12 image that Google publishes for its own emulator, and adds them to redroid's. On the
-trial machine both then updated themselves to current versions within a minute, and Google's sign-in page came up. With
-them, 2 GB of memory is no longer enough: the container alone used about 2.2 GB.
+trial machine they then updated themselves to current versions within a minute, a person signed in, and a device
+maker's app installed and opened. With them, 2 GB of memory is no longer enough: the container alone used about 2.2 GB.
+
+Google Play also brings its own guard, [Play Protect](https://developers.google.com/android/play-protect). It blocked
+the pretend app the live test uses, for being built the old way. So that test belongs on a phone without Google Play.
 
 The image made this way holds Google's software, so it stays on the machine that made it. What it means for
 [getting makers' apps](the-phone.md) is a separate question.

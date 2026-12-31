@@ -118,6 +118,22 @@ def test_a_tap_on_a_row_misses_the_switch_inside_it():
     assert 300 <= switch.point[0] < 420
 
 
+def test_a_compose_button_is_one_button_and_can_be_pressed():
+    element, _ = _one(fakes.screen(fakes.node(
+        'View', '[553,194][696,290]',
+        fakes.node('TextView', '[585,222][664,262]', text='Install'),
+        fakes.node('Button', '[553,202][696,282]'), clickable='true')))
+    assert element.name == 'Install' and element.point == (624, 242)
+
+
+def test_a_button_with_words_inside_another_still_counts():
+    read = screen_lib.read(fakes.screen(fakes.node(
+        'View', '[0,0][720,200]',
+        fakes.node('Button', '[500,50][700,150]', text='Unlock'),
+        clickable='true')))
+    assert [element.name for element in read.elements][1:] == ['Unlock']
+
+
 def test_what_is_wholly_covered_has_nowhere_to_tap():
     read = screen_lib.read(fakes.screen(
         fakes.node('Button', '[100,100][200,200]', text='Under'),
