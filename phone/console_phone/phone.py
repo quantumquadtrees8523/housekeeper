@@ -33,9 +33,10 @@ SPOTS_KEPT = 64  # private fields remembered
 YES_SECONDS = 600
 VIEW_SECONDS = 600
 READ_TRIES = 3
+SETUP_TRIES = 4
+SETUP_SECONDS = 90
 KEYS = {'back': 4, 'home': 3, 'enter': 66, 'delete': 67, 'recent': 187}
 _PACKAGE = re.compile(r'[A-Za-z]\w*(\.[A-Za-z]\w*)+')
-# The last line closes a "not responding" message left from a slow start.
 _SETUP = """
 settings put global hide_error_dialogs 1
 settings put global window_animation_scale 0
@@ -46,7 +47,6 @@ settings put system screen_off_timeout 2147483647
 svc power stayon true
 input keyevent 224
 wm dismiss-keyguard
-am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
 """
 
 
@@ -95,12 +95,40 @@ class Phone:
         self._driving_until = 0.0
 
     def prepare(self) -> None:
-        """Turns off what gets in the way: animations, sleep, the keyboard."""
-        self._adb.shell(_SETUP, timeout=120)
+        """Turns off what gets in the way: animations, sleep, the keyboard.
+
+        A phone that has only just started is slow to answer, so each setting
+        gets a few tries of its own. Setting one twice does no harm.
+        """
+        for line in _SETUP.strip().splitlines():
+            for attempt in range(SETUP_TRIES):
+                try:
+                    self._adb.shell(line, timeout=SETUP_SECONDS)
+                    break
+                except adb_lib.AdbError:
+                    if attempt == SETUP_TRIES - 1:
+                        raise
+                    time.sleep(self._settle)
 
     # --- reading ----------------------------------------------------------
 
     def _read(self) -> screen_lib.Screen:
+        """Reads the screen, past any "This app isn't responding".
+
+        Android puts that message over everything. "Wait" only closes it.
+        """
+        for _ in range(READ_TRIES):
+            screen = self._read_once()
+            wait = [element for element in screen.elements
+                    if element.app == 'android' and element.point
+                    and element.identity[4] == 'android:id/aerr_wait']
+            if not wait:
+                break
+            self._adb.tap(*wait[0].point)
+            time.sleep(self._settle)
+        return screen
+
+    def _read_once(self) -> screen_lib.Screen:
         for attempt in range(READ_TRIES):
             try:
                 screen = screen_lib.read(

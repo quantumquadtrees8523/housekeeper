@@ -174,6 +174,29 @@ def test_apps_that_arent_there(phone):
     _refused('no_store', phone.store, 'com.other.app')
 
 
+def test_a_slow_start_is_waited_out(adb, phone):
+    answers = iter([adb_lib.AdbError('slow')] * 3)
+    shell = adb.shell
+
+    def slow(script, timeout=30):
+        for error in answers:
+            raise error
+        return shell(script, timeout)
+
+    adb.shell = slow
+    phone.prepare()
+    assert any('wm dismiss-keyguard' in script for script in adb.scripts)
+
+
+def test_a_message_that_an_app_is_slow_is_waited_away(adb, phone):
+    behind = adb.xml
+    adb.xml = fakes.screen(fakes.node(
+        'Button', '[0,0][720,99]', text='Wait', package='android',
+        resource_id='android:id/aerr_wait'))
+    adb.tap = lambda x, y: setattr(adb, 'xml', behind)
+    assert phone.look()['app'] == APP
+
+
 def test_typing_travels_on_standard_input(monkeypatch):
     ran = []
 
