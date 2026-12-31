@@ -41,6 +41,13 @@ be proved on real hardware, so the repository keeps
 - [Claiming a house](claiming-a-house.md): tying a hub to a person.
 - [Add-ons](add-ons.md): optional speech and music, which may not fit.
 
+## Things that only have an app
+
+Not part of the install, and nothing uses it yet.
+
+- [The phone](the-phone.md): an Android phone in software, for the agent to use makers' apps on.
+- [Android without an emulator](android-without-an-emulator.md): the light way to run it, and what that takes.
+
 ## Getting the board ready
 
 - [Reaching the board](reaching-the-board.md): commands over USB, and how the right board is picked.

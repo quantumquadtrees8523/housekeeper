@@ -17,6 +17,9 @@ agent they chat with, the screens for the house, and the settings. It has a part
 works at home without the hub. The hub and [a claim](claiming-a-house.md) are what make the house reachable from
 away.
 
+Some devices can only be reached through their maker's app. [The phone](the-phone.md) is meant to let Console's agent
+use those too, but Console doesn't know about it yet.
+
 ## What changes when it is added
 
 Adding Console has two effects a person should hear about first:

@@ -60,7 +60,10 @@ The service reaches it with `CONSOLE_PHONE_SERIAL=127.0.0.1:5555`, after `adb co
 - **The container is privileged**, and shares its kernel. Give each house a machine of its own, never a shared one.
 - **A new kernel needs a new build.** The host can change its kernel under a stopped machine, so build at start if
   the module isn't there. `build-binder.sh` leaves an existing one alone.
-- **It has no app store.** redroid comes without Google Play.
+- **It has no app store.** redroid comes without Google Play. `./add-play.sh /data/room` makes an image that has it,
+  called `phone-play`, from the Android 12 image Google publishes for its emulator. Start it with
+  `PHONE_IMAGE=phone-play ./start.sh ...`, and give the machine 4 GB. It holds Google's own software, so it stays on
+  that machine. Supplying it to other people's houses would need Google's agreement.
 - It runs 64-bit apps, including ones made only for ARM phones, which it translates on Intel and AMD.
 
 **Tried on a Fly machine (2026-12-31), kernel 6.12.124-fly, 4 shared processors:**
@@ -73,7 +76,8 @@ The service reaches it with `CONSOLE_PHONE_SERIAL=127.0.0.1:5555`, after `adb co
 | Home Assistant's own app, and VLC's ARM-only build | installed, and opened to their first screen |
 | Suspending the machine (4 GB) | asleep in 3.7 seconds, awake in 0.8, with the same app still on the screen |
 | Shutting it down and starting it again | still signed in to the pretend app |
-| Google Play, and any device maker's app | no |
+| Google Play added | starts, updates itself to current versions, and shows Google's sign-in page. The container used about 2.2 GB |
+| Signing in to Google, and any device maker's app | no |
 
 ## The rules it keeps
 
@@ -174,7 +178,7 @@ is at the top of the file.
 
 ## What's left
 
-1. Choosing where it lives, and a way to get makers' apps there: the container has no Google Play.
+1. Choosing where it lives, and seeing whether makers' apps accept it there.
 2. In `console-integration`: a tool beside `browse` that drives this with the house's own model, asks the person, and
    fills in from the vault. A vault entry needs to say which app it's for, as it now says which website.
 3. A way for the board to reach the phone, and for the person's view to show in the chat.

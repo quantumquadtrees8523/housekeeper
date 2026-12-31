@@ -5,7 +5,7 @@ on a real [board](the-board.md), and treats "written" and "tried" as different c
 
 ## Why it is kept by hand
 
-There is no automated test suite. Most of the work happens on a physical board, on a home network, with a person
+There is no automated test suite for the install. Most of the work happens on a physical board, on a home network, with a person
 typing passwords, and a test server has none of those. What can be checked without a board is modest: that the
 scripts are valid Bash, that the manual is [free of house details](house-neutral.md), and that
 [the wiki](the-wiki.md)'s links hold.
@@ -34,12 +34,15 @@ From the repository's notes, which run up to 2026-12-02 and mostly concern one 4
 | [The wipe](the-wipe.md) | yes |
 | Days of running, or many devices | no |
 
+[The phone](the-phone.md) isn't part of the install and has never run on a board. It has run on other machines, and
+its README keeps [a table of its own](../phone/README.md#checking-it).
+
 ## Where the record is
 
 It is in three places, updated at different times:
 
 - [`What has been tested` in the manual](../manual/MANUAL.md#L70): the fullest, step by step.
-- [`Tried on a real board` in the README](../README.md#L78): a shorter list, with what hasn't been.
+- [`Tried on a real board` in the README](../README.md#L83): a shorter list, with what hasn't been.
 - [`On a real board` in `CLAUDE.md`](../CLAUDE.md#L159): what Claude may count on.
 
 They don't match exactly. The README and `CLAUDE.md` describe the runs up to the end of November, and the manual

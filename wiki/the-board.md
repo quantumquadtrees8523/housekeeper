@@ -20,7 +20,7 @@ differently and hasn't been tried. The storage also wears with every write, so
 [logs and history are kept small](keeping-things-small.md).
 
 **Memory.** The 4 GB board has 3.6 GB to use, less what its own system takes. Home Assistant fits. The larger
-[add-ons](add-ons.md) may not.
+[add-ons](add-ons.md) may not. Whether [the phone](the-phone.md) could is an open question.
 
 **Power.** The USB cable may be the board's only power. Pulling it to fix a dropped connection can therefore be
 a power cut to a running house, so Claude has to say so and get a yes first.
