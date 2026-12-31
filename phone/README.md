@@ -22,7 +22,7 @@ comes from there, so in a real house it will nearly always be `play`.
 ## Where it runs
 
 On a computer with [Linux](https://www.kernel.org), an Intel or AMD processor and
-[KVM](https://linux-kvm.org), about 5 GB of memory to spare and 20 GB of disk.
+[KVM](https://linux-kvm.org), 6 GB of memory to spare and 20 GB of disk.
 
 **Not on the [Arduino UNO Q](https://docs.arduino.cc/hardware/uno-q/).** Its kernel is built without
 [binder](https://source.android.com/docs/core/architecture/hidl/binder-ipc), which Android can't run without
@@ -102,7 +102,7 @@ A refusal is `{"ok": false, "reason"}`:
 | `old_screen`, `changed`, `no_such_number` | Look again |
 | `off`, `covered`, `wrong_kind` | It can't be pressed now, or not that way |
 | `theirs`, `not_theirs` | It's the person's turn, or it isn't |
-| `not_installed`, `no_store` | No such app here, or this Android has no store |
+| `not_installed`, `no_store`, `not_opened` | No such app here, this Android has no store, or it didn't come up |
 | `unreadable`, `phone` | Android didn't describe the screen, or didn't answer |
 | `bad_token`, `schema`, `too_big` | The request itself is wrong |
 

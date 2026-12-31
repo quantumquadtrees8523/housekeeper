@@ -169,6 +169,13 @@ def test_an_app_is_an_id_and_nothing_else(adb, phone, app):
     assert not adb.scripts
 
 
+def test_an_app_that_doesnt_come_up_isnt_said_to_be_open(adb):
+    phone = phone_lib.Phone(adb, settle_seconds=0, open_seconds=0)
+    assert phone.open(APP)['ok']
+    adb.xml = adb.xml.replace(APP, 'com.example.home')
+    _refused('not_opened', phone.open, APP)
+
+
 def test_apps_that_arent_there(phone):
     _refused('not_installed', phone.open, 'com.other.app')
     _refused('no_store', phone.store, 'com.other.app')

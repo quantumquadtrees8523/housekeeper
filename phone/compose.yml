@@ -15,7 +15,7 @@ services:
       - ${KVM_GID:?the number of the kvm group on this computer - getent group kvm | cut -d: -f3}
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    mem_limit: 5g
+    mem_limit: 6g                      # it used 4.1 GB with aosp and 4.6 GB with play
     shm_size: 256m
     # A log is a circle: three files of 10 MB, the oldest written over.
     logging:

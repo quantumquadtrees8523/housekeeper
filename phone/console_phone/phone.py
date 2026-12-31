@@ -34,6 +34,8 @@ YES_SECONDS = 600
 VIEW_SECONDS = 600
 READ_TRIES = 3
 SETUP_SECONDS = 600
+OPEN_SECONDS = 30
+STORE = 'com.android.vending'
 KEYS = {'back': 4, 'home': 3, 'enter': 66, 'delete': 67, 'recent': 187}
 _PACKAGE = re.compile(r'[A-Za-z]\w*(\.[A-Za-z]\w*)+')
 # The last line fails until apps can be opened: their storage unlocks late.
@@ -81,7 +83,11 @@ def package(name: Any) -> str:
 class Phone:
     """A phone that an agent and a person take turns with."""
 
-    def __init__(self, adb: adb_lib.Adb, settle_seconds: float = 0.8) -> None:
+    def __init__(
+        self, adb: adb_lib.Adb, settle_seconds: float = 0.8,
+        open_seconds: float = OPEN_SECONDS
+    ) -> None:
+        self._open_seconds = open_seconds
         self._adb = adb
         self._settle = settle_seconds
         self._lock = threading.RLock()
@@ -356,14 +362,25 @@ class Phone:
             raise Refused('not_installed')
         return app
 
+    def _once_open(self, app: str, before: str) -> dict[str, Any]:
+        """Waits for an app to come up. What comes up may be a question first."""
+        until = time.monotonic() + self._open_seconds
+        while True:
+            answer = self._after()
+            if answer['app'] == app or answer['app'] != before:
+                return answer
+            if time.monotonic() > until:
+                raise Refused('not_opened')
+
     def open(self, app: Any) -> dict[str, Any]:
         with self._lock:
             self._mine()
             app = self._installed(app)
+            before = self._read().app
             self._adb.shell(
                 f'monkey -p {app} -c android.intent.category.LAUNCHER 1'
                 ' >/dev/null 2>&1')
-            return self._after()
+            return self._once_open(app, before)
 
     def store(self, app: Any) -> dict[str, Any]:
         """Opens an app's own page in the phone's store.
@@ -374,12 +391,13 @@ class Phone:
         with self._lock:
             self._mine()
             app = package(app)
+            before = self._read().app
             said = self._adb.shell(
                 'am start -a android.intent.action.VIEW'
                 f" -d 'market://details?id={app}' 2>&1")
             if 'Error' in said:
                 raise Refused('no_store')
-            return self._after()
+            return self._once_open(STORE, before)
 
     def forget(self, app: Any) -> dict[str, Any]:
         """Erases what an app has saved on the phone, its sign-in included."""
