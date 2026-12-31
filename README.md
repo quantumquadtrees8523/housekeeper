@@ -77,8 +77,8 @@ here, so it does nothing in anyone else's clone.
 
 ## The house's phone (not part of the install)
 
-[`phone/`](phone/README.md) is an Android phone, in software, for things that only have a phone app. The board can't
-run it, and Console doesn't use it yet. Its README says what it needs and what has been tried.
+[`phone/`](phone/README.md) is an Android phone, in software, for things that only have a phone app. The board
+hasn't run it, and Console doesn't use it yet. Its README says what it needs and what has been tried.
 
 ## Tried on a real board
 

@@ -4,7 +4,8 @@ Many things for the home only have a phone app. This is an Android phone, in sof
 use for someone: open an app, sign in with a password the house keeps, and press what they asked for.
 
 It's a service of its own. **Console doesn't use it yet**: that needs a change in `console-integration` (see
-[What's left](#whats-left)). And it needs a computer the house doesn't have yet, because the board can't run it.
+[What's left](#whats-left)). Where it will live isn't settled: a computer with an emulator, or
+[a container with no emulator](#without-an-emulator), which has run on [Fly.io](https://fly.io).
 
 ## What it is made of
 
@@ -24,10 +25,12 @@ comes from there, so in a real house it will nearly always be `play`.
 On a computer with [Linux](https://www.kernel.org), an Intel or AMD processor and
 [KVM](https://linux-kvm.org), 6 GB of memory to spare and 20 GB of disk.
 
+That is for the emulator. [Without one](#without-an-emulator) it needs much less.
+
 **Not on the [Arduino UNO Q](https://docs.arduino.cc/hardware/uno-q/).** Its kernel is built without
 [binder](https://source.android.com/docs/core/architecture/hidl/binder-ipc), which Android can't run without
 (seen in the settings inside Arduino's kernel package 7.2.11, on 2026-12-31), and Home Assistant already uses much of
-its memory.
+its memory. The same settings allow added modules, so the container below might work there. That hasn't been tried.
 
 ```bash
 cd phone
@@ -39,6 +42,38 @@ PHONE_IMAGE=play docker compose up -d --build
 
 The port is open to that computer only. To use it from another one, put HTTPS in front. Anybody with the token has
 the phone, and everything it is signed in to.
+
+## Without an emulator
+
+[redroid](https://github.com/remote-android/redroid-doc) is Android 12 in a container, on the machine's own kernel. It
+needs no KVM, and about a quarter of the memory. It does need binder, so `container/` builds that as a module where the
+kernel leaves it out. As root, on Ubuntu 24.04 with Docker running:
+
+```bash
+cd phone/container
+./build-binder.sh /data/keep            # about 80 seconds, once for each kernel version
+./start.sh /data/keep /data/android     # the phone's adb is then on 127.0.0.1:5555
+```
+
+The service reaches it with `CONSOLE_PHONE_SERIAL=127.0.0.1:5555`, after `adb connect 127.0.0.1:5555`.
+
+- **The container is privileged**, and shares its kernel. Give each house a machine of its own, never a shared one.
+- **A new kernel needs a new build.** The host can change its kernel under a stopped machine, so build at start if
+  the module isn't there. `build-binder.sh` leaves an existing one alone.
+- **It has no app store.** redroid comes without Google Play.
+- It runs 64-bit apps, including ones made only for ARM phones, which it translates on Intel and AMD.
+
+**Tried on a Fly machine (2026-12-31), kernel 6.12.124-fly, 4 shared processors:**
+
+| Part | Seen |
+|---|---|
+| Android starting, with the machine already on | 6 seconds with 4 GB, 20 or less with 2 GB |
+| Memory in the container | 575 MB just started, about 1.1 GB with real apps open |
+| The live test's 19 steps | all pass with 4 GB and with 2 GB, in 73 seconds |
+| Home Assistant's own app, and VLC's ARM-only build | installed, and opened to their first screen |
+| Suspending the machine (4 GB) | asleep in 3.7 seconds, awake in 0.8, with the same app still on the screen |
+| Shutting it down and starting it again | still signed in to the pretend app |
+| Google Play, and any device maker's app | no |
 
 ## The rules it keeps
 
@@ -134,12 +169,12 @@ is at the top of the file.
 | Watching, taking over and giving back on `/view`, against the real Android | yes |
 | `play`: starts, with Google Play on its home screen | yes |
 | `play`: Google Play opening, signing in, installing an app | no. It was too slow to open there |
-| Any maker's own app | no |
+| Any device maker's own app | no |
 | `docker compose up`, and running with KVM | no. The file was checked, and the container started by hand with the same limits |
 
 ## What's left
 
-1. A computer to run it on.
+1. Choosing where it lives, and a way to get makers' apps there: the container has no Google Play.
 2. In `console-integration`: a tool beside `browse` that drives this with the house's own model, asks the person, and
    fills in from the vault. A vault entry needs to say which app it's for, as it now says which website.
 3. A way for the board to reach the phone, and for the person's view to show in the chat.

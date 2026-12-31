@@ -380,9 +380,11 @@ class Phone:
             self._mine()
             app = self._installed(app)
             before = self._read().app
+            # Without --pct-syskeys 0, monkey refuses to run on an Android that
+            # has no physical keys, such as one in a container.
             self._adb.shell(
-                f'monkey -p {app} -c android.intent.category.LAUNCHER 1'
-                ' >/dev/null 2>&1', timeout=APP_SECONDS)
+                f'monkey -p {app} -c android.intent.category.LAUNCHER'
+                ' --pct-syskeys 0 1 >/dev/null 2>&1', timeout=APP_SECONDS)
             return self._once_open(app, before)
 
     def store(self, app: Any) -> dict[str, Any]:
