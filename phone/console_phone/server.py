@@ -1,18 +1,22 @@
 """The phone over HTTP: one door for the house's agent, one for a person.
 
-The agent's door is `POST /v1/<what>` with the service's token. The person's
-door is a page, `/view`, whose own short-lived token is after the `#`, where
+The agent's door is `POST /v1/<what>` with the service's token, or with a pass
+made from it that runs out (`make_pass`): whoever hands the phone to a house
+keeps the token, and gives the house a pass at a time. The person's door is a
+page, `/view`, whose own short-lived token is after the `#`, where
 browsers keep it to themselves. Nothing that comes in or goes out is logged.
 """
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import http.server
 import importlib.resources
 import json
 import logging
+import time
 from typing import Any, Callable
 
 from console_phone import adb as adb_lib
@@ -20,6 +24,7 @@ from console_phone import phone as phone_lib
 
 BODY_MAX = 8192
 TOKEN_MIN = 32
+PASS_KIND = 'p1'  # a pass's first part; Console's site makes the same ones
 _LOG = logging.getLogger('console_phone')
 STATUS = {
     'bad_token': 401,
@@ -36,6 +41,13 @@ _PAGE_HEADERS = {
         " script-src 'self'; connect-src 'self'; frame-ancestors 'self'",
     'Referrer-Policy': 'no-referrer',
 }
+
+
+def make_pass(token: str, until: float) -> str:
+    """A pass for the agent's door that is good until then (Unix time)."""
+    body = f'{PASS_KIND}.{int(until)}'
+    signed = hmac.new(token.encode(), body.encode(), hashlib.sha256).digest()
+    return f'{body}.{base64.urlsafe_b64encode(signed).decode().rstrip("=")}'
 
 
 def _actions(
@@ -178,10 +190,19 @@ class Server(http.server.ThreadingHTTPServer):
             raise ValueError(f'the token needs {TOKEN_MIN} characters or more')
         self.phone = phone
         self.actions = _actions(phone)
-        self._token = hashlib.sha256(token.encode()).digest()
+        self._token = token
         super().__init__(address, _Handler)
 
     def knows(self, token: str) -> bool:
-        """Whether this is the service's token."""
-        return hmac.compare_digest(hashlib.sha256(token.encode()).digest(),
-                                   self._token)
+        """Whether this is the service's token, or a pass that's still good."""
+        said = token.encode()
+        if hmac.compare_digest(said, self._token.encode()):
+            return True
+        kind, _, rest = token.partition('.')
+        until = rest.partition('.')[0]
+        # Only the digits a pass is made with, and few enough to be a time.
+        if kind != PASS_KIND or not until.isascii() or not until.isdigit() \
+                or len(until) > 12:
+            return False
+        good = make_pass(self._token, int(until)).encode()
+        return hmac.compare_digest(said, good) and time.time() < int(until)

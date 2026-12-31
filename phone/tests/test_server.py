@@ -3,6 +3,7 @@
 import http.client
 import json
 import threading
+import time
 
 import pytest
 
@@ -75,3 +76,29 @@ def test_nothing_of_a_request_is_logged(ask, capfd, caplog):
 def test_a_short_token_is_refused():
     with pytest.raises(ValueError):
         server_lib.Server(('127.0.0.1', 0), None, 'short')
+
+
+def test_a_pass_opens_the_agents_door_until_it_runs_out(ask):
+    good = server_lib.make_pass(TOKEN, time.time() + 60)
+    assert ask('/v1/look', token=good)[0] == 200
+    late = server_lib.make_pass(TOKEN, time.time() - 1)
+    assert ask('/v1/look', token=late)[0] == 401
+    assert ask('/view/picture', token=good, method='GET')[0] == 401
+
+
+def test_a_pass_cant_be_made_or_stretched_without_the_token(ask):
+    until = int(time.time()) + 60
+    kind, _, signed = server_lib.make_pass(TOKEN, until).split('.')
+    for wrong in (server_lib.make_pass('x' * 40, until),
+                  f'{kind}.{until + 9}.{signed}', f'{kind}.{until}.',
+                  f'{kind}.{until}', f'{kind}.+{until}.{signed}',
+                  f'{kind}.0{until}.{signed}', f'p2.{until}.{signed}',
+                  f'{kind}.\u00b2.{signed}', f'{kind}.{"9" * 5000}.{signed}'):
+        assert ask('/v1/look', token=wrong)[0] == 401, wrong[:40]
+
+
+def test_a_pass_is_the_one_consoles_site_makes():
+    """Its contract, protocol/phone.md in console-home, has the same words."""
+    assert server_lib.make_pass(TOKEN, 1800000000.9) == (
+        'p1.1800000000.'
+        'PoXnUigOJG6bcFXPz-YlSfZL7iogZU40vUWy5vrfKjI')
