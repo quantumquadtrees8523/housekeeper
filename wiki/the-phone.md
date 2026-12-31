@@ -76,14 +76,15 @@ account they go against Google's terms.
 - [`def fill`](../phone/console_phone/phone.py#L304): where a password goes in, and what is checked first.
 - [`class ReadScreen`](../phone/reader/ReadScreen.java#L19): the reader for screens that move.
 - [`def veil` in `screen.py`](../phone/console_phone/screen.py#L107): takes secrets out of what is read.
-- [`The requests` in the README](../phone/README.md#L104): every request and every refusal.
+- [`The requests` in the README](../phone/README.md#L105): every request and every refusal.
 - [`live_test.py`](../phone/tests/live_test.py#L6): nineteen checks on a real Android, with a pretend maker's app.
 
 ## How sure this is
 
 The rules were read in the code, and the nineteen checks passed on a real Android both ways of running it. Two makers'
-apps were installed from Google Play and opened, and their first screens were read. Nobody has signed in to them, and
-no real house has been used. The claims about where it could live come from trials on 2026-12-31
+apps were installed from Google Play and opened, and their first screens were read. A person signed in to
+Lutron's, and a light in a real house was then switched on and off from the cloud, going by what the app said. It
+needed no way into the home's network. A maker's password hasn't been filled in from the vault yet. The claims about where it could live come from trials on 2026-12-31
 where the table says tried, and from reading otherwise.
 
 ## See also

@@ -79,7 +79,8 @@ The service reaches it with `CONSOLE_PHONE_SERIAL=127.0.0.1:5555`, after `adb co
 | Shutting it down and starting it again | still signed in to the pretend app |
 | Google Play added | starts, updates itself to current versions, and shows Google's sign-in page. The container used about 2.2 GB |
 | Signing in to Google, by the person on `/view` | yes. Google didn't ask for the phone to be registered |
-| Device makers' apps: WiZ and Lutron | installed from Google Play, opened, and their first screens read. Signing in to them, and using a light: no |
+| Device makers' apps: WiZ and Lutron | installed from Google Play, opened, and their first screens read |
+| A real light in a real house: Lutron | the person signed in on `/view`. From the cloud, a light was then switched on and off, about 4 seconds a press, going by what the app said. Filling in the password from the vault: no |
 | Waking from about 40 minutes asleep | 5 seconds, then about a minute of being slow while Android catches up |
 
 ## The rules it keeps
@@ -181,7 +182,7 @@ is at the top of the file.
 
 ## What's left
 
-1. Choosing where it lives, and using a maker's app there with a real account and a real device.
+1. Choosing where it lives.
 2. In `console-integration`: a tool beside `browse` that drives this with the house's own model, asks the person, and
    fills in from the vault. A vault entry needs to say which app it's for, as it now says which website.
 3. A way for the board to reach the phone, and for the person's view to show in the chat.
