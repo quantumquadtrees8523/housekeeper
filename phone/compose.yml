@@ -21,7 +21,7 @@ services:
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }
-    stop_grace_period: 1m
+    stop_grace_period: 2m               # Android shuts down first, so sign-ins are saved
     environment:
       CONSOLE_PHONE_BIND: 0.0.0.0     # inside the container; the port below decides who can reach it
       CONSOLE_PHONE_TOKEN_FILE: /run/secrets/phone_token

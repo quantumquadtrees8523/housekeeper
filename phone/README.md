@@ -95,7 +95,7 @@ A refusal is `{"ok": false, "reason"}`:
 
 | `reason` | Meaning |
 |---|---|
-| `needs_yes` | Ask the person. Also carries `yes`, `name`, `risk` and `app` |
+| `needs_yes` | Ask the person. Also carries `yes`, `name`, `near` (the words around it), `risk` and `app` |
 | `bad_yes` | Not the code for this button now |
 | `person_only` | A code, a card, or something the agent may not set by writing |
 | `wrong_app`, `too_short`, `cant_type` | The password isn't for this app, is under 6 characters, or has characters outside plain English ones |

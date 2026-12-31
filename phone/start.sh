@@ -37,8 +37,15 @@ adb start-server >/dev/null 2>&1
 emulator -avd phone "${SPEED[@]}" -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
   -gpu swiftshader_indirect >/dev/null 2>&1 &
 PHONE=$!
-# Tell Android to shut down, so what apps just saved is written, before the container goes.
-trap 'timeout 20 adb -s emulator-5554 emu kill >/dev/null 2>&1 || true; wait "$PHONE" || true; exit 0' TERM INT
+# Android shuts itself down, the way a phone does, so that what apps just saved is written. The emulator's own
+# "kill" is like pulling out the battery, so it's only for when that takes too long.
+shut_down() {
+  timeout 20 adb -s emulator-5554 shell reboot -p >/dev/null 2>&1 || true
+  for _ in $(seq 90); do kill -0 "$PHONE" 2>/dev/null || return 0; sleep 1; done
+  echo "Android didn't shut down in time, so it was stopped." >&2
+  timeout 20 adb -s emulator-5554 emu kill >/dev/null 2>&1 || true
+}
+trap 'shut_down; exit 0' TERM INT
 
 until [ "$(timeout 20 adb -s emulator-5554 shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do
   kill -0 "$PHONE" 2>/dev/null || { echo "The phone stopped while it was starting." >&2; exit 1; }
@@ -49,5 +56,5 @@ cd "$HERE"
 python3 -m console_phone &
 # Whichever of the two ends first ends the container, and Docker starts it again.
 wait -n || true
-timeout 20 adb -s emulator-5554 emu kill >/dev/null 2>&1 || true
+shut_down
 exit 1

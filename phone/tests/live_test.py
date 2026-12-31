@@ -5,6 +5,9 @@ Start a phone and the service first, with the pretend app on it
 
   CONSOLE_PHONE_TOKEN=... python3 tests/live_test.py [http://127.0.0.1:8790]
 
+With `--still-in` after the address it only checks that the app is still signed
+in: run it once, restart the phone, and run it again that way.
+
 It ends with 0 when every step did what it should.
 """
 
@@ -136,10 +139,16 @@ def take_turns(agent: Agent) -> None:
 
 
 def main() -> int:
-    site = sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8790'
+    words = [word for word in sys.argv[1:] if word != '--still-in']
+    site = words[0] if words else 'http://127.0.0.1:8790'
     agent = Agent(site, os.environ['CONSOLE_PHONE_TOKEN'])
     began = time.monotonic()
     try:
+        if '--still-in' in sys.argv:
+            now = agent.ask('open', app=APP)
+            check('the app is still signed in',
+                  'The lamp is' in now.get('text', ''), now)
+            return 0
         sign_in(agent)
         use(agent)
         take_turns(agent)

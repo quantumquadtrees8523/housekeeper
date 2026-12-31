@@ -55,6 +55,7 @@ class Element:
     where: tuple[int, int, int, int]  # left, top, right, bottom
     point: tuple[int, int] | None  # where a tap reaches it, if anywhere
     risk: str
+    near: str  # its own words and those right around it
     identity: tuple[str, ...]  # the same as long as it is the same thing
     on: bool = False
     enabled: bool = True
@@ -271,6 +272,7 @@ class _Reader:
         else:
             secret = False
         name = veil(name, self._secrets)[:NAME_MAX] or 'no name'
+        near = veil(self._near(node, name), self._secrets)
         element = Element(
             number=len(self.elements) + 1,
             kind=kind,
@@ -278,8 +280,8 @@ class _Reader:
             app=node.get('package') or '',
             where=self._boxes[node],
             point=self._point(node),
-            risk=risk.of(kind, name, self._near(node, name), self._about,
-                         self._said),
+            risk=risk.of(kind, name, near, self._about, self._said),
+            near=near[:NEAR_MAX * 2],
             identity=(kind, name, node.get('package') or '',
                       node.get('class') or '', node.get('resource-id') or '',
                       node.get('bounds') or '', node.get('checked') or ''),

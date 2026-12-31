@@ -35,7 +35,9 @@ VIEW_SECONDS = 600
 READ_TRIES = 3
 KEYS = {'back': 4, 'home': 3, 'enter': 66, 'delete': 67, 'recent': 187}
 _PACKAGE = re.compile(r'[A-Za-z]\w*(\.[A-Za-z]\w*)+')
+# The last line closes a "not responding" message left from a slow start.
 _SETUP = """
+settings put global hide_error_dialogs 1
 settings put global window_animation_scale 0
 settings put global transition_animation_scale 0
 settings put global animator_duration_scale 0
@@ -44,6 +46,7 @@ settings put system screen_off_timeout 2147483647
 svc power stayon true
 input keyevent 224
 wm dismiss-keyguard
+am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
 """
 
 
@@ -62,6 +65,7 @@ class _Yes:
 
     code: str
     identity: tuple[str, ...]
+    near: str
     until: float
 
 
@@ -149,7 +153,9 @@ class Phone:
             raise Refused('no_such_number')
         self._fresh = self._read()
         found = self._fresh.same(chosen)
-        if found is None:
+        # "Open" is another button when what it belongs to is another door.
+        if found is None or found.risk != chosen.risk or (
+                found.risk == 'always' and found.near != chosen.near):
             raise Refused('changed')
         if not found.enabled:
             raise Refused('off')
@@ -161,13 +167,15 @@ class Phone:
 
     def _agreed(self, element: screen_lib.Element, alone: Any, yes: Any) -> None:
         """Raises unless this may be pressed: by itself, or with a yes."""
-        if not isinstance(alone, list) or not set(alone) <= set(ALONE):
+        if not isinstance(alone, list) \
+                or any(kind not in ALONE for kind in alone):
             raise Refused('schema')
         asked, self._yes = self._yes, None
         if yes is not None:
             if asked and isinstance(yes, str) \
                     and random.compare_digest(yes.encode(), asked.code.encode()) \
                     and asked.identity == element.identity \
+                    and asked.near == element.near \
                     and time.monotonic() < asked.until:
                 return
             raise Refused('bad_yes')
@@ -179,9 +187,9 @@ class Phone:
                 and self._ready_to_sign(element.app):
             return
         self._yes = _Yes(random.token_hex(16), element.identity,
-                         time.monotonic() + YES_SECONDS)
+                         element.near, time.monotonic() + YES_SECONDS)
         raise Refused('needs_yes', yes=self._yes.code, name=element.name,
-                      risk=kind, app=element.app)
+                      near=element.near, risk=kind, app=element.app)
 
     def _ready_to_sign(self, app: str) -> bool:
         """Whether the password just filled in is still there, in this app."""

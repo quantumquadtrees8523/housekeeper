@@ -42,7 +42,8 @@ def test_a_lamp_goes_without_a_yes(adb, phone):
 def test_a_lock_waits_at_every_level_and_nobody_can_let_it_through(adb, phone):
     seen = phone.look()['screen']
     _refused('needs_yes', phone.press, seen, 2, EVERY)
-    _refused('schema', phone.press, seen, 2, ['always'])
+    for odd in (['always'], [{}], 'free', None):
+        _refused('schema', phone.press, seen, 2, odd)
     _refused('bad_yes', phone.press, seen, 2, EVERY, yes='made up')
     assert not adb.done
 
@@ -56,6 +57,22 @@ def test_a_yes_works_once_and_for_that_button_only(adb, phone):
     seen = phone.press(seen, 2, [], yes=yes)['screen']
     _refused('bad_yes', phone.press, seen, 2, [], yes=yes)
     assert len(adb.done) == 1
+
+
+def test_a_yes_for_one_door_doesnt_open_another(adb, phone):
+    def door(name):
+        return fakes.screen(
+            fakes.node('TextView', '[0,300][700,340]', text=name),
+            fakes.node('Button', '[0,350][350,400]', text='Open'))
+    adb.xml = door('Garage door')
+    asked = _refused('needs_yes', phone.press, phone.look()['screen'], 1, [])
+    assert 'Garage door' in asked['near']
+    seen = phone.look()['screen']
+    adb.xml = door('Front gate')
+    _refused('changed', phone.press, seen, 1, [], yes=asked['yes'])
+    _refused('bad_yes', phone.press, phone.look()['screen'], 1, [],
+             yes=asked['yes'])
+    assert not adb.done
 
 
 def test_nothing_is_pressed_when_the_screen_changed(adb, phone):
