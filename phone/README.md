@@ -3,8 +3,9 @@
 Many things for the home only have a phone app. This is an Android phone, in software, that Console's agent can
 use for someone: open an app, sign in with a password the house keeps, and press what they asked for.
 
-It's a service of its own. **No house uses it yet.** Console's side is written, in `console-integration`, but nothing
-connects a house to a phone so far (see [What's left](#whats-left)). Where it will live isn't settled: a computer with an emulator, or
+It's a service of its own. **No house uses it yet.** Console's side is written, and so is
+[the way a house gets to know its phone](#giving-a-house-its-phone), but neither is released (see [What's left](#whats-left)).
+Where it will live isn't settled: a computer with an emulator, or
 [a container with no emulator](#without-an-emulator), which has run on [Fly.io](https://fly.io).
 
 ## What it is made of
@@ -67,6 +68,9 @@ The service reaches it with `CONSOLE_PHONE_SERIAL=127.0.0.1:5555`, after `adb co
   that machine. Supplying it to other people's houses would need Google's agreement.
 - It runs 64-bit apps, including ones made only for ARM phones, which it translates on Intel and AMD.
 
+`boot.sh` does all of that by itself and then runs the service, for a machine that starts empty each time and keeps
+only `/data`. The first start takes about eight minutes, most of it making the image with Google Play.
+
 **Tried on a Fly machine (2026-12-31), kernel 6.12.124-fly, 4 shared processors:**
 
 | Part | Seen |
@@ -83,6 +87,20 @@ The service reaches it with `CONSOLE_PHONE_SERIAL=127.0.0.1:5555`, after `adb co
 | A real light in a real house: Lutron | the person signed in on `/view`. From the cloud, a light was then switched on and off, about 4 seconds a press, going by what the app said. Filling in the password from the vault: no |
 | Naming the apps, and searching the store by words | yes |
 | Waking from about 40 minutes asleep | 5 seconds, then about a minute of being slow while Android catches up |
+
+## Giving a house its phone
+
+The phone has one token, which opens everything. A house never gets it. It gets **a pass** made from the token, which
+runs out after six hours, and a new one before then.
+
+1. The phone's machine has the token as `PHONE_TOKEN`, listens on `PHONE_BIND=0.0.0.0`, and has HTTPS in front.
+2. Console's site has the phone's address and the same token, under that house's id, as a secret called `PHONES`.
+3. The site gives the house its phone's address and a pass, along with its other passes. The house talks to the phone
+   directly, so no screen and no password goes through the site.
+
+`make_pass` in `server.py` makes and checks them. The contract is `protocol/phone.md` in `console-home`. Whoever has the
+token has the phone and everything it's signed in to, so it's made by a computer, typed by nobody, and different for
+each phone.
 
 ## The rules it keeps
 
@@ -105,7 +123,7 @@ code that reads the person's own answer, as it is for the browser, and never the
 
 ## The requests
 
-All are `POST /v1/<what>` with `Authorization: Bearer <token>` and a JSON object. A screen comes back as
+All are `POST /v1/<what>` with `Authorization: Bearer <token or pass>` and a JSON object. A screen comes back as
 `{"ok": true, "screen", "app", "text", "fillable"}`, where `text` has a number for each thing that can be used:
 
 ```
@@ -154,7 +172,8 @@ A refusal is `{"ok": false, "reason"}`:
 | `theirs`, `not_theirs` | It's the person's turn, or it isn't |
 | `not_installed`, `no_store`, `not_opened` | No such app here, this Android has no store, or it didn't come up |
 | `unreadable`, `phone` | Android didn't describe the screen, or didn't answer |
-| `bad_token`, `schema`, `too_big` | The request itself is wrong |
+| `bad_token` | Not the token, or a pass that ran out |
+| `schema`, `too_big` | The request itself is wrong |
 
 ## What it can't do
 
@@ -190,8 +209,10 @@ is at the top of the file.
 ## What's left
 
 1. Choosing where it lives.
-2. A way for the board to reach the phone. Passwords go that way, so who carries them matters. Console expects an
-   address (HTTPS, or on the home's own network) and a token that runs out.
-3. Trying Console's side with a real house. It has the `phone` tool, the phone's picture in the chat, and the keeping of
-   a password somebody types. It was tried against this service with a pretend Android under it, not a real one.
-4. Which to use first when there's a choice: the house's own tools, a website or an app.
+2. Releasing the two other halves: Console's site (relay 0.37.0) and Console (0.44.0). Both are written and tested, in
+   that order.
+3. Trying it with a real house, and a maker's password filled in from the house's keys on the real phone.
+4. Erasing a phone when its household leaves. Nothing does that by itself yet.
+
+Which to use first is settled: a web search for anything to look up, a website to get something done, and the phone
+mostly for smart-home apps, once the house's own tools can't. Console's agent is told so.

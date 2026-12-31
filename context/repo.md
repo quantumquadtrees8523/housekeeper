@@ -19,7 +19,7 @@ way every time, and Claude does the rest with the person.
   for apps, with its own README. It's in Python, has tests (`python3 -m pytest` in the folder), and runs on a
   computer with KVM, not on the board. `phone/container/` is a lighter way with no emulator (redroid, plus a binder
   module built for the running kernel), which has run on a Fly machine. Where the phone will live isn't settled. Console's
-  side is in `console-integration`; no house is connected to a phone yet.
+  side is in `console-integration`, and what tells a house about its phone is in `console-home`; no house is connected yet.
 - `context/` steers builds, and `wiki/` explains the system concept by concept. `.claude/` has the skill that
   writes the wiki and the hook that runs it.
 

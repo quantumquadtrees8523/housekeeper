@@ -4,8 +4,7 @@ The phone is an [Android](https://www.android.com) phone made of software. It ex
 home can only be reached through their maker's app, and an app needs a phone to run on. The idea is that someone asks
 the house for something, and [Console](console.md)'s agent opens the app and does it.
 
-No house uses it yet. The phone works by itself, and Console's side of it is written, but nothing connects the two in a
-real house so far.
+No house uses it yet. The phone, Console's side and the way a house is told about its phone are written, but not released.
 
 ## How it fits in
 
@@ -52,6 +51,15 @@ type it twice. The reasoning behind how that works:
 5. Some are left out: a Wi-Fi password, one typed in pieces, and one typed in a web browser, where the app in front says
    nothing about which website it was for.
 
+## How a house gets its phone
+
+1. A phone has one token, and whoever has it has everything the phone is signed in to. So the house shouldn't hold it.
+2. Console's site already gives each house passes that run out, for other things. It can hold the token and do the same
+   for the phone.
+3. The phone knows its own token, so it can check a pass by itself, without asking the site.
+4. So the site only makes the introduction: an address, and a pass good for six hours. From then on the house and the
+   phone talk directly, and no screen or password goes through the site.
+
 ## Where it could live
 
 This isn't decided. What is known about each place:
@@ -83,13 +91,15 @@ account they go against Google's terms.
 
 ## In the code
 
+- [`def make_pass` in `server.py`](../phone/console_phone/server.py#L46): what a house is given instead of the token.
+- [`boot.sh`](../phone/container/boot.sh#L7): everything from an empty machine to a running phone.
 - [`def of` in `risk.py`](../phone/console_phone/risk.py#L90): sorts a button into one of the six kinds.
 - [`class Phone` in `phone.py`](../phone/console_phone/phone.py#L91): what the agent and the person can do.
 - [`def fill`](../phone/console_phone/phone.py#L310): where a password goes in, and what is checked first.
 - [`def _typed`](../phone/console_phone/phone.py#L500): which kind of field a person typed in.
 - [`class ReadScreen`](../phone/reader/ReadScreen.java#L19): the reader for screens that move.
 - [`def veil` in `screen.py`](../phone/console_phone/screen.py#L109): takes secrets out of what is read.
-- [`The requests` in the README](../phone/README.md#L106): every request and every refusal.
+- [`The requests` in the README](../phone/README.md#L124): every request and every refusal.
 - [`live_test.py`](../phone/tests/live_test.py#L6): nineteen checks on a real Android, with a pretend maker's app.
 
 ## How sure this is
