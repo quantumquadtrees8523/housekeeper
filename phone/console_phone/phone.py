@@ -34,7 +34,8 @@ YES_SECONDS = 600
 VIEW_SECONDS = 600
 READ_TRIES = 3
 SETUP_SECONDS = 600
-OPEN_SECONDS = 30
+APP_SECONDS = 120  # for Android to take in that an app should open
+OPEN_SECONDS = 30  # and then for the app to show
 STORE = 'com.android.vending'
 KEYS = {'back': 4, 'home': 3, 'enter': 66, 'delete': 67, 'recent': 187}
 _PACKAGE = re.compile(r'[A-Za-z]\w*(\.[A-Za-z]\w*)+')
@@ -201,7 +202,9 @@ class Phone:
 
     # --- acting -----------------------------------------------------------
 
-    def _agreed(self, element: screen_lib.Element, alone: Any, yes: Any) -> None:
+    def _agreed(
+        self, element: screen_lib.Element, alone: Any, yes: Any
+    ) -> None:
         """Raises unless this may be pressed: by itself, or with a yes."""
         if not isinstance(alone, list) \
                 or any(kind not in ALONE for kind in alone):
@@ -379,7 +382,7 @@ class Phone:
             before = self._read().app
             self._adb.shell(
                 f'monkey -p {app} -c android.intent.category.LAUNCHER 1'
-                ' >/dev/null 2>&1')
+                ' >/dev/null 2>&1', timeout=APP_SECONDS)
             return self._once_open(app, before)
 
     def store(self, app: Any) -> dict[str, Any]:
@@ -394,7 +397,7 @@ class Phone:
             before = self._read().app
             said = self._adb.shell(
                 'am start -a android.intent.action.VIEW'
-                f" -d 'market://details?id={app}' 2>&1")
+                f" -d 'market://details?id={app}' 2>&1", timeout=APP_SECONDS)
             if 'Error' in said:
                 raise Refused('no_store')
             return self._once_open(STORE, before)

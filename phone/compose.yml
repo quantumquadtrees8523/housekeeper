@@ -12,7 +12,7 @@ services:
     devices:
       - /dev/kvm
     group_add:
-      - ${KVM_GID:?the number of the kvm group on this computer - getent group kvm | cut -d: -f3}
+      - "${KVM_GID:?set it to the number of the kvm group on this computer, see README.md}"
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     mem_limit: 6g                      # it used 4.1 GB with aosp and 4.6 GB with play
