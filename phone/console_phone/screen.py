@@ -62,6 +62,8 @@ class Element:
     secret: bool = False  # what is in it is never read out
     fillable: bool = False  # a password the house keeps may go in
     length: int = 0  # characters in a field now
+    focused: bool = False  # what is typed goes here
+    said: str = ''  # what is in an ordinary field
 
     @property
     def spot(self) -> Spot:
@@ -306,6 +308,8 @@ class _Reader:
             fillable=(kind == 'field' and node.get('password') == 'true'
                       and not risk.ONCE.search(names)),
             length=length,
+            focused=node.get('focused') == 'true',
+            said='' if secret or kind != 'field' else _clean(raw),
         )
         self.elements.append(element)
         self.lines.append(self._describe(element, raw, dots))

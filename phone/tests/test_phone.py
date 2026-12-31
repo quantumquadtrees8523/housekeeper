@@ -222,6 +222,74 @@ def test_a_moving_screen_is_read_by_our_own_reader_first(monkeypatch, ours_works
     assert 'ReadScreen' in ran[0] and len(ran) == (1 if ours_works else 2)
 
 
+def _typing(phone, adb, *fields):
+    adb.xml = fakes.screen(*fields)
+    phone.view()
+    phone.drive(True)
+
+
+def test_the_house_hears_which_field_a_person_typed_in(adb, phone):
+    email = fakes.node('EditText', '[0,100][720,200]', text='a@b.example',
+                       hint='Email')
+    secret = fakes.node('EditText', '[0,300][720,400]', text='••',
+                        password='true', hint='Password', focused='true')
+    _typing(phone, adb, email, secret)
+    answer = phone.touch({'text': 'hunter-seven'})
+    assert answer['typed'] == {
+        'app': APP, 'before': 2, 'password': True, 'network': False,
+        'account': False,
+        'username': 'a@b.example'}
+    assert 'hunter' not in str(answer) and adb.done == [('type', 'hunter-seven')]
+    # An app that shows it afterwards doesn't show it to the agent.
+    adb.xml = fakes.screen(
+        fakes.node('TextView', '[0,0][720,99]', text='hunter-seven it is'))
+    phone.drive(False)
+    assert 'hunter' not in phone.look()['text']
+
+
+def test_a_code_isnt_a_password_to_keep_and_an_email_is_an_account(adb, phone):
+    code = fakes.node('EditText', '[0,300][720,400]', password='true',
+                      hint='Verification code', focused='true')
+    _typing(phone, adb, code)
+    assert phone.touch({'text': '123456'})['typed']['password'] is False
+    _typing(phone, adb, fakes.node(
+        'EditText', '[0,500][720,600]', hint='Email', focused='true'))
+    typed = phone.touch({'text': 'a@b.example'})['typed']
+    assert typed['account'] is True and typed['password'] is False
+
+
+def test_the_wifis_password_isnt_taken_for_the_apps(adb, phone):
+    said = fakes.node('TextView', '[0,0][720,99]', text='Connect to Wi-Fi')
+    _typing(phone, adb, said, fakes.node(
+        'EditText', '[0,300][720,400]', password='true', hint='Password',
+        focused='true'))
+    assert phone.touch({'text': 'hunter-seven'})['typed']['network'] is True
+
+
+def test_typing_still_works_when_the_field_isnt_clear(adb, phone):
+    _typing(phone, adb, SECRET, EMAIL)  # neither has the cursor
+    assert phone.touch({'text': 'hello'}) == {'ok': True}
+    adb.xml = 'not a screen'
+    assert phone.touch({'text': 'there'}) == {'ok': True}
+    assert adb.done == [('type', 'hello'), ('type', 'there')]
+
+
+def test_apps_go_by_the_names_people_know(adb):
+    adb.names = f'{APP}\tMy  lights\nother.app\tNot listed\n'
+    adb._reads_moving = True
+    assert adb.apps() == {APP: 'My  lights'}
+    adb.names = ''
+    assert adb.apps() == {APP: APP}
+
+
+def test_a_search_of_the_store_is_only_ever_words(adb, phone):
+    _refused('no_store', phone.find, "x'; rm -rf / #")
+    said = [script for script in adb.scripts if 'market' in script][-1]
+    assert "q=x%27%3B%20rm%20-rf%20%2F%20%23'" in said
+    for odd in ('', 'a' * 101, None):
+        _refused('schema', phone.find, odd)
+
+
 def test_typing_travels_on_standard_input(monkeypatch):
     ran = []
 

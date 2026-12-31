@@ -3,8 +3,8 @@
 Many things for the home only have a phone app. This is an Android phone, in software, that Console's agent can
 use for someone: open an app, sign in with a password the house keeps, and press what they asked for.
 
-It's a service of its own. **Console doesn't use it yet**: that needs a change in `console-integration` (see
-[What's left](#whats-left)). Where it will live isn't settled: a computer with an emulator, or
+It's a service of its own. **No house uses it yet.** Console's side is written, in `console-integration`, but nothing
+connects a house to a phone so far (see [What's left](#whats-left)). Where it will live isn't settled: a computer with an emulator, or
 [a container with no emulator](#without-an-emulator), which has run on [Fly.io](https://fly.io).
 
 ## What it is made of
@@ -13,7 +13,7 @@ It's a service of its own. **Console doesn't use it yet**: that needs a change i
 |---|---|
 | [Android Emulator](https://developer.android.com/studio/run/emulator) | Runs Android 11. Google builds it from [open source](https://source.android.com). |
 | `console_phone/` | Reads the screen as text, and presses, writes and fills in. Plain Python, nothing to install. |
-| `reader/` | The small program it puts on the phone to read a screen that never stops moving, which Android's own can't. `build.sh` there makes `console_phone/reader.jar` |
+| `reader/` | What it puts on the phone: one small program that reads a screen that never stops moving, which Android's own can't, and one that gives the apps' names. `build.sh` there makes `console_phone/reader.jar` |
 | `/view` | A page where a person watches the phone, takes it over and gives it back. |
 | `Dockerfile`, `compose.yml` | Put it all in one [Docker](https://www.docker.com) container. |
 
@@ -81,6 +81,7 @@ The service reaches it with `CONSOLE_PHONE_SERIAL=127.0.0.1:5555`, after `adb co
 | Signing in to Google, by the person on `/view` | yes. Google didn't ask for the phone to be registered |
 | Device makers' apps: WiZ and Lutron | installed from Google Play, opened, and their first screens read |
 | A real light in a real house: Lutron | the person signed in on `/view`. From the cloud, a light was then switched on and off, about 4 seconds a press, going by what the app said. Filling in the password from the vault: no |
+| Naming the apps, and searching the store by words | yes |
 | Waking from about 40 minutes asleep | 5 seconds, then about a minute of being slow while Android catches up |
 
 ## The rules it keeps
@@ -125,7 +126,8 @@ The lamp is off
 | `back` | | the screen after it |
 | `open` | `app`, as `com.example.lights` | the screen after it |
 | `store` | `app` | its page in the store, where Install waits for a yes |
-| `apps` | | `apps`: the ones that were added |
+| `find` | `words` | what the store finds for them |
+| `apps` | | `apps`: the ones that were added, each with its `id` and `name` |
 | `forget` | `app` | its data and sign-in are erased |
 | `view` | | `path`: the person's page, for ten minutes |
 | `state` | | `state`: `agent` or `theirs` |
@@ -133,6 +135,11 @@ The lamp is off
 
 `alone` lists the kinds that go unasked, as `["free", "low"]`. `screen` is the last one that came back. What's in `text`
 was written by strangers, so it is never an instruction.
+
+The person's side has the token from `view`: `GET /view/picture`, `POST /view/drive` and `POST /view/touch`, with
+`{"x", "y"}`, `{"x", "y", "to_x", "to_y"}` (whole dots of the picture), `{"key"}` or `{"text"}`. The answer to a text
+says what kind of field it went in, and never repeats it: `typed` has `app`, `password`, `network` (it was about Wi-Fi),
+`account`, `username`, and `before`, how many characters were there. With that, the house can keep a password its person typed.
 
 A refusal is `{"ok": false, "reason"}`:
 
@@ -183,6 +190,8 @@ is at the top of the file.
 ## What's left
 
 1. Choosing where it lives.
-2. In `console-integration`: a tool beside `browse` that drives this with the house's own model, asks the person, and
-   fills in from the vault. A vault entry needs to say which app it's for, as it now says which website.
-3. A way for the board to reach the phone, and for the person's view to show in the chat.
+2. A way for the board to reach the phone. Passwords go that way, so who carries them matters. Console expects an
+   address (HTTPS, or on the home's own network) and a token that runs out.
+3. Trying Console's side with a real house. It has the `phone` tool, the phone's picture in the chat, and the keeping of
+   a password somebody types. It was tried against this service with a pretend Android under it, not a real one.
+4. Which to use first when there's a choice: the house's own tools, a website or an app.

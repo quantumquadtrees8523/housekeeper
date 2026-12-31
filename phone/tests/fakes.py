@@ -36,12 +36,15 @@ class FakeAdb(adb_lib.Adb):
         self.xml = xml
         self.done: list[tuple] = []
         self.scripts: list[str] = []
+        self.names = ''
 
     def dump(self, timeout: float = 45) -> str:
         return self.xml
 
     def shell(self, script: str, timeout: float = 30) -> str:
         self.scripts.append(script)
+        if 'AppNames' in script:
+            return self.names
         if script.startswith('pm list'):
             return 'package:com.example.lights\n'
         if script.startswith('am start'):

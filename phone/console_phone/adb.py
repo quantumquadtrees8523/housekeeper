@@ -17,6 +17,7 @@ _READER = '/data/local/tmp/console-reader.jar'  # built from reader/
 _READ = ('exec-out',
          f'CLASSPATH=/system/framework/uiautomator.jar:{_READER}'
          ' app_process / ReadScreen /dev/stdout')
+_NAMES = f'CLASSPATH={_READER} app_process / AppNames'
 _DELETE = '67'
 _MOVE_END = '123'
 
@@ -85,6 +86,26 @@ class Adb:
         self.shell(f'echo {base64.b64encode(jar.read_bytes()).decode()}'
                    f' | base64 -d > {_READER}')
         self._reads_moving = True
+
+    def apps(self) -> dict[str, str]:
+        """Returns the apps added to the phone: each one's id, and its name.
+
+        Raises:
+          AdbError: If the phone didn't answer.
+        """
+        said = self.shell('pm list packages -3')
+        found = {line.removeprefix('package:').strip(): ''
+                 for line in said.splitlines() if line.startswith('package:')}
+        if found and self._reads_moving:
+            try:
+                named = self.shell(_NAMES)
+            except AdbError:
+                named = ''  # an app without a name goes by its id
+            for line in named.splitlines():
+                app, _, name = line.partition('\t')
+                if app in found:
+                    found[app] = name.strip()
+        return {app: name or app for app, name in sorted(found.items())}
 
     def dump(self, timeout: float = 45) -> str:
         """Returns the screen as Android's own XML description of it.

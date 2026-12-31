@@ -20,6 +20,7 @@ import re
 import secrets as random
 import threading
 import time
+import urllib.parse
 from collections import deque
 from typing import Any
 
@@ -29,6 +30,7 @@ from console_phone import screen as screen_lib
 
 ALONE = ('free', 'low', 'usual', 'serious', 'unsure')  # never 'always'
 WRITE_MAX = 500
+FIND_MAX = 100
 SECRETS_KEPT = 16  # filled-in values still being taken out of screens
 SPOTS_KEPT = 64  # private fields remembered
 YES_SECONDS = 600
@@ -39,6 +41,10 @@ APP_SECONDS = 120  # for Android to take in that an app should open
 OPEN_SECONDS = 30  # and then for the app to show
 STORE = 'com.android.vending'
 KEYS = {'back': 4, 'home': 3, 'enter': 66, 'delete': 67, 'recent': 187}
+_ACCOUNT = re.compile(r'e-?mail|user|log-?in|account|phone|member',
+                      re.IGNORECASE)
+_NETWORK = re.compile(r'\bwi-?fi|\bwlan\b|\bssid\b|router|network',
+                      re.IGNORECASE)
 _PACKAGE = re.compile(r'[A-Za-z]\w*(\.[A-Za-z]\w*)+')
 # The last line fails until apps can be opened: their storage unlocks late.
 _SETUP = """
@@ -356,15 +362,13 @@ class Phone:
     def apps(self) -> dict[str, Any]:
         """Lists the apps that were added to the phone."""
         with self._lock:
-            said = self._adb.shell('pm list packages -3')
-            found = sorted(line.removeprefix('package:').strip()
-                           for line in said.splitlines()
-                           if line.startswith('package:'))
-            return {'ok': True, 'apps': found}
+            return {'ok': True, 'apps': [
+                {'id': app, 'name': name}
+                for app, name in self._adb.apps().items()]}
 
     def _installed(self, app: Any) -> str:
         app = package(app)
-        if app not in self.apps()['apps']:
+        if app not in self._adb.apps():
             raise Refused('not_installed')
         return app
 
@@ -398,14 +402,26 @@ class Phone:
         """
         with self._lock:
             self._mine()
-            app = package(app)
-            before = self._read().app
-            said = self._adb.shell(
-                'am start -a android.intent.action.VIEW'
-                f" -d 'market://details?id={app}' 2>&1", timeout=APP_SECONDS)
-            if 'Error' in said:
-                raise Refused('no_store')
-            return self._once_open(STORE, before)
+            return self._store(f'details?id={package(app)}')
+
+    def find(self, words: Any) -> dict[str, Any]:
+        """Searches the phone's store for an app, by its name or maker."""
+        with self._lock:
+            self._mine()
+            if not isinstance(words, str) or not 0 < len(words) <= FIND_MAX:
+                raise Refused('schema')
+            # Quoted, it has no character that means something to a shell.
+            return self._store(
+                f'search?c=apps&q={urllib.parse.quote(words, safe="")}')
+
+    def _store(self, page: str) -> dict[str, Any]:
+        before = self._read().app
+        said = self._adb.shell(
+            'am start -a android.intent.action.VIEW'
+            f" -d 'market://{page}' {STORE} 2>&1", timeout=APP_SECONDS)
+        if 'Error' in said:
+            raise Refused('no_store')
+        return self._once_open(STORE, before)
 
     def forget(self, app: Any) -> dict[str, Any]:
         """Erases what an app has saved on the phone, its sign-in included."""
@@ -453,7 +469,12 @@ class Phone:
         return self._adb.picture()
 
     def touch(self, body: dict[str, Any]) -> dict[str, Any]:
-        """Does what the person did on their picture of the phone."""
+        """Does what the person did on their picture of the phone.
+
+        For something typed, the answer also says what kind of field it went
+        in (`typed`), so the house can keep a password its person typed. It
+        never repeats what was typed.
+        """
         with self._lock:
             if time.monotonic() >= self._driving_until:
                 raise Refused('not_theirs')
@@ -469,10 +490,43 @@ class Phone:
                     and 0 < len(body['text']) <= WRITE_MAX:
                 if not adb_lib.can_type(body['text']):
                     raise Refused('cant_type')
+                field = self._typed(body['text'])
                 self._adb.type(body['text'])
+                return {'ok': True} | ({'typed': field} if field else {})
             else:
                 raise Refused('schema')
             return {'ok': True}
+
+    def _typed(self, text: str) -> dict[str, Any] | None:
+        """Which field the person is typing in, or None if that isn't clear.
+
+        What goes in a private one is hidden from then on wherever an app
+        shows it, as what the house fills in is.
+        """
+        try:
+            screen = self._read()
+        except Refused:  # it's still typed: it's their phone
+            return None
+        fields = [e for e in screen.elements if e.kind == 'field' and e.focused]
+        if len(fields) != 1:
+            return None
+        field, = fields
+        if field.secret and len(text) >= screen_lib.SECRET_MIN:
+            self._filled.append(text)
+        accounts = [
+            e.said for e in screen.elements
+            if e.kind == 'field' and not e.secret and e.app == field.app
+            and e.said and e.said != e.name
+            and _ACCOUNT.search(f'{e.name} {e.identity[4]}')]
+        return {'app': field.app, 'before': field.length,
+                'password': field.fillable,
+                # Adding a device often asks for the Wi-Fi's password, which
+                # is no way in to the app.
+                'network': bool(field.fillable
+                                and _NETWORK.search(screen.text)),
+                'account': bool(not field.secret and _ACCOUNT.search(
+                    f'{field.name} {field.identity[4]}')),
+                'username': accounts[0] if field.fillable and accounts else ''}
 
 
 def _dot(value: Any) -> int:

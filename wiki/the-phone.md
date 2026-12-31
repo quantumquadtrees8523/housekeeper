@@ -4,7 +4,8 @@ The phone is an [Android](https://www.android.com) phone made of software. It ex
 home can only be reached through their maker's app, and an app needs a phone to run on. The idea is that someone asks
 the house for something, and [Console](console.md)'s agent opens the app and does it.
 
-Nothing uses it yet. The phone works by itself, and Console has no way to ask for it so far.
+No house uses it yet. The phone works by itself, and Console's side of it is written, but nothing connects the two in a
+real house so far.
 
 ## How it fits in
 
@@ -40,6 +41,17 @@ few seconds and then reads anyway.
 **A person can take over.** A page shows the phone's screen, and while someone has it the agent can neither look nor
 press. That is how a person signs in to something themselves, such as [Google Play](https://play.google.com).
 
+**It says what kind of field was typed in.** Console is meant to keep a password that a person types, so nobody has to
+type it twice. The reasoning behind how that works:
+
+1. Only the person's own screen and the house ever have the words. The agent isn't looking.
+2. The house can't tell a password from an email by the words alone. The phone can see which field has the cursor.
+3. So the phone answers with the kind of field and the app, and never with the text.
+4. A password that didn't work isn't worth keeping. So Console waits until the phone is given back and the app has
+   stopped asking, and only then puts it with the house's other keys.
+5. Some are left out: a Wi-Fi password, one typed in pieces, and one typed in a web browser, where the app in front says
+   nothing about which website it was for.
+
 ## Where it could live
 
 This isn't decided. What is known about each place:
@@ -72,11 +84,12 @@ account they go against Google's terms.
 ## In the code
 
 - [`def of` in `risk.py`](../phone/console_phone/risk.py#L90): sorts a button into one of the six kinds.
-- [`class Phone` in `phone.py`](../phone/console_phone/phone.py#L85): what the agent and the person can do.
-- [`def fill`](../phone/console_phone/phone.py#L304): where a password goes in, and what is checked first.
+- [`class Phone` in `phone.py`](../phone/console_phone/phone.py#L91): what the agent and the person can do.
+- [`def fill`](../phone/console_phone/phone.py#L310): where a password goes in, and what is checked first.
+- [`def _typed`](../phone/console_phone/phone.py#L500): which kind of field a person typed in.
 - [`class ReadScreen`](../phone/reader/ReadScreen.java#L19): the reader for screens that move.
-- [`def veil` in `screen.py`](../phone/console_phone/screen.py#L107): takes secrets out of what is read.
-- [`The requests` in the README](../phone/README.md#L105): every request and every refusal.
+- [`def veil` in `screen.py`](../phone/console_phone/screen.py#L109): takes secrets out of what is read.
+- [`The requests` in the README](../phone/README.md#L106): every request and every refusal.
 - [`live_test.py`](../phone/tests/live_test.py#L6): nineteen checks on a real Android, with a pretend maker's app.
 
 ## How sure this is
@@ -84,8 +97,9 @@ account they go against Google's terms.
 The rules were read in the code, and the nineteen checks passed on a real Android both ways of running it. Two makers'
 apps were installed from Google Play and opened, and their first screens were read. A person signed in to
 Lutron's, and a light in a real house was then switched on and off from the cloud, going by what the app said. It
-needed no way into the home's network. A maker's password hasn't been filled in from the vault yet. The claims about where it could live come from trials on 2026-12-31
-where the table says tried, and from reading otherwise.
+needed no way into the home's network. Console's side was tried against the service with a pretend Android under it:
+signing in, keeping the password, and signing in again with it. On the real one a maker's password hasn't been filled in from the vault yet. The claims about where it could live come from trials
+on 2026-12-31 where the table says tried, and from reading otherwise.
 
 ## See also
 

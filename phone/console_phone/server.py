@@ -54,6 +54,7 @@ def _actions(
         'apps': (phone.apps, set(), set()),
         'open': (phone.open, {'app'}, set()),
         'store': (phone.store, {'app'}, set()),
+        'find': (phone.find, {'words'}, set()),
         'forget': (phone.forget, {'app'}, set()),
         'view': (phone.view, set(), set()),
         'state': (phone.state, set(), set()),
