@@ -18,7 +18,7 @@ works at home without the hub. The hub and [a claim](claiming-a-house.md) are wh
 away.
 
 Some devices can only be reached through their maker's app. [The phone](the-phone.md) lets Console's agent
-use those too. Console's side of it is written, but no house is connected to a phone yet. It comes last: the agent looks things up with a
+use those too. Console's side of it is released (0.44.0), but no house has used a phone yet. It comes last: the agent looks things up with a
 web search, gets things done on a website in a rented browser, and keeps the phone mostly for smart-home apps.
 
 ## What changes when it is added

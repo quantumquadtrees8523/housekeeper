@@ -4,7 +4,7 @@ The phone is an [Android](https://www.android.com) phone made of software. It ex
 home can only be reached through their maker's app, and an app needs a phone to run on. The idea is that someone asks
 the house for something, and [Console](console.md)'s agent opens the app and does it.
 
-No house uses it yet. The phone, Console's side and the way a house is told about its phone are written, but not released.
+No house has used it yet. The phone, Console's side and the way a house is told about its phone are all released.
 
 ## How it fits in
 
@@ -62,7 +62,7 @@ type it twice. The reasoning behind how that works:
 
 ## Where it could live
 
-This isn't decided. What is known about each place:
+This isn't decided for other people's houses. The first phone is on a rented machine that stays on. What is known about each place:
 
 | Place | For | Against |
 |---|---|---|
@@ -99,7 +99,7 @@ account they go against Google's terms.
 - [`def _typed`](../phone/console_phone/phone.py#L500): which kind of field a person typed in.
 - [`class ReadScreen`](../phone/reader/ReadScreen.java#L19): the reader for screens that move.
 - [`def veil` in `screen.py`](../phone/console_phone/screen.py#L109): takes secrets out of what is read.
-- [`The requests` in the README](../phone/README.md#L127): every request and every refusal.
+- [`The requests` in the README](../phone/README.md#L129): every request and every refusal.
 - [`live_test.py`](../phone/tests/live_test.py#L6): nineteen checks on a real Android, with a pretend maker's app.
 
 ## How sure this is

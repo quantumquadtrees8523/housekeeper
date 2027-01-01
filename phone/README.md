@@ -4,7 +4,7 @@ Many things for the home only have a phone app. This is an Android phone, in sof
 use for someone: open an app, sign in with a password the house keeps, and press what they asked for.
 
 It's a service of its own. **No house uses it yet.** Console's side is written, and so is
-[the way a house gets to know its phone](#giving-a-house-its-phone), but neither is released (see [What's left](#whats-left)).
+[the way a house gets to know its phone](#giving-a-house-its-phone), and both are released, but no house has used one yet (see [What's left](#whats-left)).
 Where it will live isn't settled: a computer with an emulator, or
 [a container with no emulator](#without-an-emulator), which has run on [Fly.io](https://fly.io).
 
@@ -90,13 +90,15 @@ only `/data`. The first start takes about eight minutes, most of it making the i
 | Console using it over its public HTTPS address, with a pass made by the site's own code | yes, with the pretend app: a person signed in from the chat, the password went to the house's keys, and the lamp was switched, in 13 seconds |
 | Google Play Protect | blocked the pretend app, which is built for an old Android, until its check of apps from a computer was turned off. Apps from the store aren't affected |
 | Waking from about 40 minutes asleep | 5 seconds, then about a minute of being slow while Android catches up |
+| Starting by itself with `boot.sh`, on a disk that already had a phone | about 90 seconds to answering over HTTPS, still signed in to the maker's app. An expired pass was turned away |
 
 ## Giving a house its phone
 
 The phone has one token, which opens everything. A house never gets it. It gets **a pass** made from the token, which
 runs out after six hours, and a new one before then.
 
-1. The phone's machine has the token as `PHONE_TOKEN`, listens on `PHONE_BIND=0.0.0.0`, and has HTTPS in front.
+1. The phone's machine makes its own token the first time `boot.sh` runs, and keeps it in `/data/keep/phone-token`
+   (`PHONE_TOKEN` gives it another). It listens on `PHONE_BIND=0.0.0.0`, and has HTTPS in front.
 2. Console's site has the phone's address and the same token, under that house's id, as a secret called `PHONES`.
 3. The site gives the house its phone's address and a pass, along with its other passes. The house talks to the phone
    directly, so no screen and no password goes through the site.
@@ -211,11 +213,9 @@ is at the top of the file.
 
 ## What's left
 
-1. Choosing where it lives.
-2. Releasing the two other halves: Console's site (relay 0.37.0) and Console (0.44.0). Both are written and tested, in
-   that order.
-3. Trying it with a real house and a real maker's app, and a maker's password filled in from the house's keys on the real phone.
-4. Erasing a phone when its household leaves. Nothing does that by itself yet.
+1. Choosing where it lives for other people's houses. The first one is on a Fly machine that stays on.
+2. Trying it with a real house and a real maker's app, and a maker's password filled in from the house's keys on the real phone.
+3. Erasing a phone when its household leaves. Nothing does that by itself yet.
 
 Which to use first is settled: a web search for anything to look up, a website to get something done, and the phone
 mostly for smart-home apps, once the house's own tools can't. Console's agent is told so.

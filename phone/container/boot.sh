@@ -1,22 +1,33 @@
 #!/usr/bin/env bash
 # Brings a phone up on a machine that starts empty each time and keeps only
 # /data, such as a Fly machine: everything it needs, then Android, then the
-# service. It stays running, and is safe to run again. Needs root, Ubuntu 24.04
-# and PHONE_TOKEN (32 characters or more), which never leaves the machine.
+# service. It stays running, and is safe to run again. Needs root and Ubuntu
+# 24.04.
 #
-#   PHONE_TOKEN=... ./boot.sh
+#   ./boot.sh
+#
+# The phone's token is PHONE_TOKEN (32 characters or more). Without one, the
+# machine makes its own the first time and keeps it in /data/keep/phone-token.
 #
 # The first start makes the image with Google Play and takes some minutes.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
 data=${PHONE_DATA:-/data}
-: "${PHONE_TOKEN:?needs the phone\'s token}"
 export DEBIAN_FRONTEND=noninteractive
 
 apt-get update -qq
-apt-get install -y -qq docker.io adb python3 curl unzip iproute2 >/dev/null
+apt-get install -y -qq docker.io adb python3 curl unzip iproute2 kmod \
+  >/dev/null
 mkdir -p "$data/docker" "$data/keep" "$data/android" "$data/room"
+if [ -z "${PHONE_TOKEN:-}" ]; then
+  made=$data/keep/phone-token
+  if [ ! -s "$made" ]; then
+    (umask 077; head -c 32 /dev/urandom | od -An -vtx1 | tr -d ' \n' > "$made.new")
+    mv "$made.new" "$made"
+  fi
+  PHONE_TOKEN=$(cat "$made")
+fi
 "$here/build-binder.sh" "$data/keep"
 
 if ! docker info >/dev/null 2>&1; then
