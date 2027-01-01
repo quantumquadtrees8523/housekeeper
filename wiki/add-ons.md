@@ -24,6 +24,16 @@ browser.
 
 Two Music Assistants on one network can compete for the same speakers, so Claude asks before adding one.
 
+## Who can reach them
+
+1. Piper and Whisper take no password, so anyone who can reach their ports (the numbered doors a program
+   listens on) can use them.
+2. Home Assistant [shares the board's network](home-assistant.md), so it can reach them at `127.0.0.1`, the
+   board's address for itself.
+3. So the manual opens their ports at that address only, and the rest of the home network can't connect to them.
+4. Music Assistant has to find speakers on the home network, so it shares the board's network and isn't closed
+   off this way.
+
 ## Taking them off
 
 [The wipe](the-wipe.md) knows only part of this. It removes the Music Assistant container, but not its data, and
@@ -34,13 +44,14 @@ hand before wiping.
 ## In the code
 
 - [`Add-ons` in the manual](../manual/MANUAL.md#L687): the commands.
+- [`127.0.0.1:10200` in the manual](../manual/MANUAL.md#L706): Piper's port, open to the board only.
 - [`MUSIC_CONTAINER` in `versions.env`](../versions.env#L27): the names the wipe uses. See
   [Versions and names](versions-and-names.md).
 
 ## How sure this is
 
-None of these has ever run on the board. The manual says only that builds for its chip exist. The mismatched
-image tag was found by reading the two files.
+None of these has ever run on the board. The manual says only that builds for its chip exist. Keeping the Piper
+and Whisper ports to the board was written on 2027-01-01 and hasn't been run either. The mismatched image tag was found by reading the two files.
 
 ## See also
 
