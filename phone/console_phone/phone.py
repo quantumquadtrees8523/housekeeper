@@ -89,7 +89,11 @@ def package(name: Any) -> str:
 
 
 class Phone:
-    """A phone that an agent and a person take turns with."""
+    """A phone that an agent and a person take turns with.
+
+    A yes, a person's turn and their way in run out by the time of day. The
+    machine may sleep between requests, and its other clocks stop meanwhile.
+    """
 
     def __init__(
         self, adb: adb_lib.Adb, settle_seconds: float = 0.8,
@@ -165,7 +169,7 @@ class Phone:
         raise AssertionError('unreachable')
 
     def _mine(self) -> None:
-        if time.monotonic() < self._driving_until:
+        if time.time() < self._driving_until:
             raise Refused('theirs')
 
     def look(self) -> dict[str, Any]:
@@ -224,7 +228,7 @@ class Phone:
                     and random.compare_digest(yes.encode(), asked.code.encode()) \
                     and asked.identity == element.identity \
                     and asked.near == element.near \
-                    and time.monotonic() < asked.until:
+                    and time.time() < asked.until:
                 return
             raise Refused('bad_yes')
         kind = element.risk
@@ -235,7 +239,7 @@ class Phone:
                 and self._ready_to_sign(element.app):
             return
         self._yes = _Yes(random.token_hex(16), element.identity,
-                         element.near, time.monotonic() + YES_SECONDS)
+                         element.near, time.time() + YES_SECONDS)
         raise Refused('needs_yes', yes=self._yes.code, name=element.name,
                       near=element.near, risk=kind, app=element.app)
 
@@ -438,21 +442,21 @@ class Phone:
         """Makes a way in for the person: one at a time, for ten minutes."""
         with self._lock:
             token = random.token_urlsafe(32)
-            until = time.monotonic() + VIEW_SECONDS
+            until = time.time() + VIEW_SECONDS
             self._view = (token, until)
-            if time.monotonic() < self._driving_until:  # still theirs
+            if time.time() < self._driving_until:  # still theirs
                 self._driving_until = until
             return {'ok': True, 'path': f'/view#{token}',
                     'seconds': VIEW_SECONDS}
 
     def viewer(self, token: str) -> bool:
         view = self._view
-        return bool(view and time.monotonic() < view[1]
+        return bool(view and time.time() < view[1]
                     and random.compare_digest(token.encode(), view[0].encode()))
 
     def state(self) -> dict[str, Any]:
         """Whose turn it is."""
-        theirs = time.monotonic() < self._driving_until
+        theirs = time.time() < self._driving_until
         return {'ok': True, 'state': 'theirs' if theirs else 'agent'}
 
     def drive(self, mine: Any) -> dict[str, Any]:
@@ -476,7 +480,7 @@ class Phone:
         never repeats what was typed.
         """
         with self._lock:
-            if time.monotonic() >= self._driving_until:
+            if time.time() >= self._driving_until:
                 raise Refused('not_theirs')
             what = set(body)
             if what == {'x', 'y'}:

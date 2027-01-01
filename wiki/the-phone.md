@@ -62,7 +62,8 @@ type it twice. The reasoning behind how that works:
 
 ## Where it could live
 
-This isn't decided for other people's houses. The first phone is on a rented machine that stays on. What is known about each place:
+This isn't decided for other people's houses. The first phone is on a rented machine that
+[sleeps when nobody is using it](../phone/README.md#letting-it-sleep), and the next request wakes it. What is known about each place:
 
 | Place | For | Against |
 |---|---|---|
@@ -95,11 +96,11 @@ account they go against Google's terms.
 - [`boot.sh`](../phone/container/boot.sh#L7): everything from an empty machine to a running phone.
 - [`def of` in `risk.py`](../phone/console_phone/risk.py#L90): sorts a button into one of the six kinds.
 - [`class Phone` in `phone.py`](../phone/console_phone/phone.py#L91): what the agent and the person can do.
-- [`def fill`](../phone/console_phone/phone.py#L310): where a password goes in, and what is checked first.
-- [`def _typed`](../phone/console_phone/phone.py#L500): which kind of field a person typed in.
+- [`def fill`](../phone/console_phone/phone.py#L314): where a password goes in, and what is checked first.
+- [`def _typed`](../phone/console_phone/phone.py#L504): which kind of field a person typed in.
 - [`class ReadScreen`](../phone/reader/ReadScreen.java#L19): the reader for screens that move.
 - [`def veil` in `screen.py`](../phone/console_phone/screen.py#L109): takes secrets out of what is read.
-- [`The requests` in the README](../phone/README.md#L129): every request and every refusal.
+- [`The requests` in the README](../phone/README.md#L139): every request and every refusal.
 - [`live_test.py`](../phone/tests/live_test.py#L6): nineteen checks on a real Android, with a pretend maker's app.
 
 ## How sure this is

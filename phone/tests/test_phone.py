@@ -1,5 +1,7 @@
 """The rules an agent can't talk its way round."""
 
+import time
+
 import pytest
 
 from console_phone import adb as adb_lib
@@ -159,6 +161,26 @@ def test_the_agent_has_no_part_in_the_persons_turn(adb, phone):
     _refused('not_theirs', phone.touch, {'x': 5, 'y': 6})
     _refused('old_screen', phone.press, seen, 1, EVERY)
     assert adb.done == [('tap', 5, 6)]
+
+
+def test_what_was_allowed_runs_out_while_the_machine_sleeps(
+        adb, phone, monkeypatch):
+    seen = phone.look()['screen']
+    yes = _refused('needs_yes', phone.press, seen, 2, [])['yes']
+    way_in = phone.view()['path'].split('#')[1]
+    phone.drive(True)
+    assert phone.viewer(way_in) and phone.state()['state'] == 'theirs'
+    later = time.time() + 3600  # only the time of day moves on in a sleep
+    monkeypatch.setattr(time, 'time', lambda: later)
+    assert not phone.viewer(way_in)
+    assert phone.state()['state'] == 'agent'
+    _refused('not_theirs', phone.touch, {'x': 5, 'y': 6})
+    phone.drive(False)
+    seen = phone.look()['screen']
+    asked = _refused('needs_yes', phone.press, seen, 2, [])['yes']
+    monkeypatch.setattr(time, 'time', lambda: later + 3600)
+    _refused('bad_yes', phone.press, seen, 2, [], yes=asked)
+    assert yes != asked and not adb.done
 
 
 @pytest.mark.parametrize('app', [

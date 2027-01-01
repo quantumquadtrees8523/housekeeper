@@ -92,6 +92,16 @@ only `/data`. The first start takes about eight minutes, most of it making the i
 | Waking from about 40 minutes asleep | 5 seconds, then about a minute of being slow while Android catches up |
 | Starting by itself with `boot.sh`, on a disk that already had a phone | about 90 seconds to answering over HTTPS, still signed in to the maker's app. An expired pass was turned away |
 
+## Letting it sleep
+
+On Fly the machine sleeps when nobody is using the phone, and the next request wakes it. These are settings of the
+machine's service, not of anything here: `autostop: suspend`, `autostart: true` and `min_machines_running: 0`.
+Fly's own health check doesn't keep it awake. Watching its picture in the chat does, until that way in runs out.
+
+Asleep, its memory is kept as it was, so the app on the screen and the sign-ins are still there. Nothing runs
+meanwhile, such as Google Play updating apps. A machine's running clock (`time.monotonic`) stands still in a sleep,
+and the time of day doesn't, so whatever a person allowed for ten minutes runs out by the time of day.
+
 ## Giving a house its phone
 
 The phone has one token, which opens everything. A house never gets it. It gets **a pass** made from the token, which
