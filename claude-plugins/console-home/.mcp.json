@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "console": {
+      "type": "http",
+      "url": "https://console-home.fly.dev/api/mcp/sunrise"
+    }
+  }
+}

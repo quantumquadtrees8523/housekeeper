@@ -29,6 +29,15 @@ Nothing from Makaan is cloned or installed on a board.
 
 The versions and names are in `versions.env`.
 
+## Using the house from Claude
+
+`claude-plugins/console-home` is a small Claude plugin for a house that's already set up and claimed. It
+holds the address of Console's relay and one short page of instructions, and nothing else: the skills and
+the memory stay on the box. This repository is its marketplace (`.claude-plugin/marketplace.json`).
+
+Its [README](claude-plugins/console-home/README.md) says how to add it. It's separate from the builder's
+plugins that `./setup-chip.sh mac` installs, and it can't set up a board.
+
 ## The two scripts
 
 They are each other's inverse, except for `storage` and `ssh`.
