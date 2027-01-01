@@ -695,10 +695,15 @@ adb -s BOARD-SERIAL shell 'free -m; docker stats --no-stream --format "{{.Name}}
 
 If less than about 400 MB is "available", remove the last one added.
 
+Piper and Whisper take no password, so their ports are published on the board itself only (`127.0.0.1`),
+where Home Assistant reaches them, and not to the rest of the network. That form (`-p 127.0.0.1:...`) was
+written on 2027-01-01 and hasn't been run. Music Assistant has to be on the house's network to find
+speakers, so it stays there.
+
 **16.1 Piper (speech output).** About 75 MB while idle, measured on a PC.
 
 ```bash
-adb -s BOARD-SERIAL shell 'docker run -d --name piper --restart unless-stopped --network host -v piper_data:/data rhasspy/wyoming-piper:2.5.0 --voice en_US-lessac-medium'
+adb -s BOARD-SERIAL shell 'docker run -d --name piper --restart unless-stopped -p 127.0.0.1:10200:10200 -v piper_data:/data rhasspy/wyoming-piper:2.5.0 --voice en_US-lessac-medium'
 ```
 
 **[YOU]** Settings → Devices & services → Add integration → **Wyoming Protocol** → Host `127.0.0.1`,
@@ -708,7 +713,7 @@ Port `10200`.
 fit. A smaller model hears less well, so ask before using one.
 
 ```bash
-adb -s BOARD-SERIAL shell 'docker run -d --name whisper --restart unless-stopped --network host -v whisper_data:/data rhasspy/wyoming-whisper:2.5.0 --model small.en --language en'
+adb -s BOARD-SERIAL shell 'docker run -d --name whisper --restart unless-stopped -p 127.0.0.1:10300:10300 -v whisper_data:/data rhasspy/wyoming-whisper:2.5.0 --model small.en --language en'
 ```
 
 Add **Wyoming Protocol** again with Port `10300`.
