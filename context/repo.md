@@ -8,6 +8,8 @@ way every time, and Claude does the rest with the person.
 
 - `setup-chip.sh` and `reset-chip.sh` run on the Mac and are roughly each other's inverse. With no arguments,
   setup only reports; reset lists what it would remove and asks first.
+- `update-old-box.sh` stands alone, to send to someone with an older box: it brings the hub up over USB, after which
+  Console's site can update the rest. Tried with real hubs from source, not yet on a Mac or a board.
 - `lib/common.sh` holds the shared helpers (picking the board, running things on it, dry runs). The
   `lib/board-*.sh` scripts run on the board itself, some of them as root.
 - `versions.env` is where versions and names mostly live. A few are repeated elsewhere, with a comment
