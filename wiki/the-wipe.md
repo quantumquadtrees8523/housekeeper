@@ -57,7 +57,7 @@ Deleting files isn't a secure erase either.
 - [`typed`](../reset-chip.sh#L57): the confirmation.
 - [`HUB_CONTAINER`](../reset-chip.sh#L62): where removing starts.
 - [`.housekeeper-installed-docker`](../reset-chip.sh#L74): the marker check.
-- [`Wipe the Arduino again` in the manual](../manual/MANUAL.md#L778): the extra steps around the script.
+- [`Wipe the Arduino again` in the manual](../manual/MANUAL.md#L783): the extra steps around the script.
 
 ## How sure this is
 
