@@ -99,7 +99,7 @@ account they go against Google's terms.
 - [`def _typed`](../phone/console_phone/phone.py#L500): which kind of field a person typed in.
 - [`class ReadScreen`](../phone/reader/ReadScreen.java#L19): the reader for screens that move.
 - [`def veil` in `screen.py`](../phone/console_phone/screen.py#L109): takes secrets out of what is read.
-- [`The requests` in the README](../phone/README.md#L124): every request and every refusal.
+- [`The requests` in the README](../phone/README.md#L127): every request and every refusal.
 - [`live_test.py`](../phone/tests/live_test.py#L6): nineteen checks on a real Android, with a pretend maker's app.
 
 ## How sure this is
@@ -108,7 +108,9 @@ The rules were read in the code, and the nineteen checks passed on a real Androi
 apps were installed from Google Play and opened, and their first screens were read. A person signed in to
 Lutron's, and a light in a real house was then switched on and off from the cloud, going by what the app said. It
 needed no way into the home's network. Console's side was tried against the service with a pretend Android under it:
-signing in, keeping the password, and signing in again with it. On the real one a maker's password hasn't been filled in from the vault yet. The claims about where it could live come from trials
+signing in, keeping the password, and signing in again with it. Then it was tried over the internet with a real Android on
+a rented machine: a person's sign-in to the pretend app, the password kept, and its lamp switched. On that one a kept
+password hasn't been filled in again from the vault yet. The claims about where it could live come from trials
 on 2026-12-31 where the table says tried, and from reading otherwise.
 
 ## See also

@@ -86,6 +86,9 @@ only `/data`. The first start takes about eight minutes, most of it making the i
 | Device makers' apps: WiZ and Lutron | installed from Google Play, opened, and their first screens read |
 | A real light in a real house: Lutron | the person signed in on `/view`. From the cloud, a light was then switched on and off, about 4 seconds a press, going by what the app said. Filling in the password from the vault: no |
 | Naming the apps, and searching the store by words | yes |
+| `boot.sh`, from an empty machine and disk to a running phone | about 8 minutes |
+| Console using it over its public HTTPS address, with a pass made by the site's own code | yes, with the pretend app: a person signed in from the chat, the password went to the house's keys, and the lamp was switched, in 13 seconds |
+| Google Play Protect | blocked the pretend app, which is built for an old Android, until its check of apps from a computer was turned off. Apps from the store aren't affected |
 | Waking from about 40 minutes asleep | 5 seconds, then about a minute of being slow while Android catches up |
 
 ## Giving a house its phone
@@ -211,7 +214,7 @@ is at the top of the file.
 1. Choosing where it lives.
 2. Releasing the two other halves: Console's site (relay 0.37.0) and Console (0.44.0). Both are written and tested, in
    that order.
-3. Trying it with a real house, and a maker's password filled in from the house's keys on the real phone.
+3. Trying it with a real house and a real maker's app, and a maker's password filled in from the house's keys on the real phone.
 4. Erasing a phone when its household leaves. Nothing does that by itself yet.
 
 Which to use first is settled: a web search for anything to look up, a website to get something done, and the phone
